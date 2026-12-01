@@ -1,0 +1,19 @@
+nombre: Tokyo Night
+descripcion: La variante Night de Tokyo Night (https://github.com/folke/tokyonight.nvim).
+colores:
+  fondo_oscuro: "#16161e"  # barra de pestañas, franja entre bloques
+  fondo:        "#1a1b26"  # fondo de los paneles (estilo clásico)
+  fondo_alto:   "#1f2335"  # pestaña inactiva, menús, bloques
+  superficie:   "#292e42"  # pestaña activa, botones, título de bloque
+  seleccion:    "#283457"  # selección de texto y de menús
+  borde:        "#3b4261"  # bordes, separadores, título del bloque activo
+  comentario:   "#565f89"  # texto apagado
+  tenue:        "#737aa2"  # texto secundario
+  texto_suave:  "#a9b1d6"  # título de bloque inactivo
+  texto:        "#c0caf5"  # texto principal
+  acento:       "#7aa2f7"  # el color de la marca: foco, selección, enlaces
+  verde:        "#9ece6a"  # agente terminó, PR abierta
+  ambar:        "#e0af68"  # agente espera, cambios sin preparar
+  rojo:         "#f7768e"  # PR cerrada
+  morado:       "#bb9af7"  # rama, PR fusionada, títulos
+  cian:         "#7dcfff"  # ↑↓ con el remoto, sesión abierta

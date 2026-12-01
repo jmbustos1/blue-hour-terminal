@@ -1,0 +1,22 @@
+nombre: Aetern
+descripcion: >
+  La versión oscura de la marca AETERN (landing de la software factory): navy
+  nocturno, grises fríos y un único acento azure. Verde, ámbar y rojo son
+  apagados para no competir con el acento.
+colores:
+  fondo_oscuro: "#0a0d17"  # más profundo que el navy, para la franja
+  fondo:        "#0f1320"  # charcoal: navy profundo (tinta de la marca)
+  fondo_alto:   "#161d2a"  # clay: banda alterna navy-slate
+  superficie:   "#232d3f"  # teak: slate azulado
+  seleccion:    "#1d3354"  # azure sobre navy
+  borde:        "#34425a"
+  comentario:   "#56636f"
+  tenue:        "#7c8993"  # muted: slate-grey
+  texto_suave:  "#a4b2bb"  # plaster: ceniza fría
+  texto:        "#c2ccd3"  # body: gris frío
+  acento:       "#6aa6e8"  # signal: azure de marca (el único acento)
+  verde:        "#86b89a"
+  ambar:        "#d6a75e"
+  rojo:         "#d77a6a"
+  morado:       "#7c9fd1"  # seal-hi: índigo claro
+  cian:         "#7fc8d8"

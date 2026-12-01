@@ -9,6 +9,7 @@ import (
 
 	"github.com/jmbustos1/blue-hour-terminal/internal/claude"
 	"github.com/jmbustos1/blue-hour-terminal/internal/estilo"
+	"github.com/jmbustos1/blue-hour-terminal/internal/tema"
 	"github.com/jmbustos1/blue-hour-terminal/internal/tmux"
 	"github.com/jmbustos1/blue-hour-terminal/internal/ui"
 )
@@ -24,7 +25,9 @@ const uso = `uso: bht <orden> [pestaña]
   hueco                     panel vacío que guarda el sitio del panel o la barra
   panel | barra | atajos    interfaces; las lanzan las órdenes de arriba
   estilo [clasico|bloques]  cambia el aspecto en vivo y lo recuerda
-  estilo aplicar            vuelve a poner el estilo guardado (lo llama ~/.tmux.conf)
+  estilo aplicar            vuelve a poner tema y estilo guardados (lo llama bht.conf)
+  tema [nombre]             lista los temas de color, o cambia a uno en vivo
+                            (~/.config/bht/config.yml; temas propios en ~/.config/bht/temas)
   hooks instalar|quitar [carpeta...]
                       pone o quita los hooks de Claude Code de bht (estado del agente)
   sesiones            lista las sesiones encontradas, para diagnóstico
@@ -61,6 +64,12 @@ func main() {
 			err = estilo.Aplicar()
 		default:
 			err = estilo.Elegir(os.Args[2])
+		}
+	case "tema":
+		if len(os.Args) < 3 {
+			listarTemas()
+		} else {
+			err = estilo.ElegirTema(os.Args[2])
 		}
 	case "agentes":
 		fmt.Print(estilo.Agentes())
@@ -149,4 +158,29 @@ func hooks() error {
 		fmt.Println("  " + ruta)
 	}
 	return nil
+}
+
+// listarTemas muestra los temas disponibles con una muestra de sus colores.
+func listarTemas() {
+	actual := tema.LeerConfig().Tema
+	for _, n := range tema.Temas() {
+		marca := "  "
+		if n == actual {
+			marca = "▸ "
+		}
+		muestra := ""
+		if p, err := tema.Cargar(n, nil); err == nil {
+			for _, r := range []string{"fondo", "superficie", "borde", "texto", "acento", "verde", "ambar", "rojo", "morado", "cian"} {
+				var r8, g8, b8 int
+				fmt.Sscanf(p[r], "#%02x%02x%02x", &r8, &g8, &b8)
+				muestra += fmt.Sprintf("\033[48;2;%d;%d;%dm  \033[0m", r8, g8, b8)
+			}
+		}
+		titulo, desc := tema.Descripcion(n)
+		fmt.Printf("%s%-12s %s  %s\n", marca, n, muestra, titulo)
+		if desc != "" && n == actual {
+			fmt.Printf("               %s\n", desc)
+		}
+	}
+	fmt.Println("\nCambiar: bht tema <nombre>   ·   estilo: bht estilo clasico|bloques")
 }

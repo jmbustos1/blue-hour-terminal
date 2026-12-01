@@ -75,6 +75,7 @@ type sesionesMsg []claude.Sesion
 
 // Ejecutar arranca el panel; lo lanza `bht panel` dentro de un panel de tmux.
 func Ejecutar() error {
+	sincronizarTema(false)
 	home, _ := os.UserHomeDir()
 	m := &modelo{
 		yo:       os.Getenv("TMUX_PANE"),
@@ -140,7 +141,7 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tickMsg:
 		m.ticks++
 		m.contexto()
-		tema.UsarEstilo(m.estiloTmux())
+		sincronizarTema(false)
 
 		m.filtrar()
 		m.leerVista()
@@ -270,11 +271,6 @@ func (m *modelo) volver() {
 	if m.objetivo.ID != "" {
 		tmux.Run("select-pane", "-t", m.objetivo.ID)
 	}
-}
-
-func (m *modelo) estiloTmux() string {
-	e, _ := tmux.Run("show-options", "-gqv", "@bht_estilo")
-	return e
 }
 
 func (m *modelo) cambiarAmbito(a int) {

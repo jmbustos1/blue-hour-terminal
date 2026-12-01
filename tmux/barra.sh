@@ -14,11 +14,14 @@
 # Las tres filas se generan aquí con el mismo ancho, así nunca se desalinean.
 # Lo llaman los hooks de bht.conf al abrir/cerrar pestañas o cambiar el tamaño.
 MAX=38; MIN=17
-# Colores: paleta Tokyo Night (https://github.com/folke/tokyonight.nvim)
-BG_TAB='#1f2335'; BG_ACT='#292e42'; FG_TAB='#737aa2'; FG_SEP='#3b4261'; ACENTO='#7aa2f7'
-FG_ACT='#c0caf5'; FG_BTN='#737aa2'; FG_MAS='#7aa2f7'
-BTN_I='#292e42'; BTN_A='#3b4261'            # fondo de los botones (pestaña normal / activa)
-AMBAR='#e0af68'; VERDE='#9ece6a'; GRIS='#565f89'
+# Colores: los del tema (~/.config/bht/config.yml), que `bht estilo aplicar`
+# deja en las opciones @bht_c_<rol> de tmux. Si aún no están, Tokyo Night.
+eval "$(tmux show-options -g 2>/dev/null | sed -n 's/^@bht_c_\([a-z_]*\) "\{0,1\}\(#[0-9a-fA-F]\{6\}\)"\{0,1\}$/C_\1=\2/p')"
+BG_TAB=${C_fondo_alto:-#1f2335}; BG_ACT=${C_superficie:-#292e42}; FG_TAB=${C_tenue:-#737aa2}
+FG_SEP=${C_borde:-#3b4261}; ACENTO=${C_acento:-#7aa2f7}; FG_ACT=${C_texto:-#c0caf5}
+FG_BTN=$FG_TAB; FG_MAS=$ACENTO
+BTN_I=$BG_ACT; BTN_A=$FG_SEP                # fondo de los botones (pestaña normal / activa)
+AMBAR=${C_ambar:-#e0af68}; VERDE=${C_verde:-#9ece6a}; GRIS=${C_comentario:-#565f89}
 TITULO_PROPIO='^(claude)$'      # programas cuyo título se muestra en la pestaña
 
 rep() { i=0; s=''; while [ "$i" -lt "$1" ]; do s="$s$2"; i=$((i + 1)); done; printf '%s' "$s"; }

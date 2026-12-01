@@ -1,10 +1,12 @@
 package ui
 
 import (
+	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/jmbustos1/blue-hour-terminal/internal/tema"
 	"github.com/jmbustos1/blue-hour-terminal/internal/tmux"
 )
 
@@ -50,4 +52,18 @@ func objetivoDe(yo, previo string) (string, tmux.Panel, []tmux.Panel) {
 		}
 	}
 	return ventana, tmux.Panel{}, ps
+}
+
+// sincronizarTema recarga los colores si cambió el tema o el estilo (las
+// órdenes `bht tema` y `bht estilo` cambian la marca @bht_tema) y devuelve el
+// estilo. La barra inferior usa siempre el fondo oscuro, también en bloques.
+func sincronizarTema(barra bool) string {
+	s, _ := tmux.Run("display-message", "-p", "#{@bht_estilo}\t#{@bht_tema}")
+	estilo, clave, _ := strings.Cut(s, "\t")
+	if barra {
+		tema.Sincronizar(clave, "clasico")
+	} else {
+		tema.Sincronizar(clave, estilo)
+	}
+	return estilo
 }

@@ -93,7 +93,7 @@ func (b *barra) atajos() {
 		return
 	}
 	args := []string{"display-popup", "-E", "-b", "rounded", "-w", "66", "-h", "30",
-		"-T", " Atajos ", "-S", "fg=#7aa2f7", "-s", "bg=#1a1b26"}
+		"-T", " Atajos ", "-S", "fg=" + string(tema.Azul), "-s", "bg=" + string(tema.Base)}
 	if b.cliente != "" {
 		args = append(args, "-c", b.cliente)
 	}
@@ -124,8 +124,7 @@ func (b *barra) contexto() {
 	b.trabajo = len(tmux.Trabajo(ps))
 	b.sesion, _ = tmux.Run("display-message", "-p", "-t", b.yo, "#{session_name}")
 	b.cliente = tmux.ClienteDe(v)
-	e, _ := tmux.Run("show-options", "-gqv", "@bht_estilo")
-	b.centrar = e == "bloques"
+	b.centrar = sincronizarTema(true) == "bloques"
 	if d := b.objetivo.Dir; d != b.ramaDir || time.Since(b.ramaHora) > 5*time.Second {
 		b.rama, b.ramaDir, b.ramaHora = rama(d), d, time.Now()
 	}
@@ -355,6 +354,7 @@ type atajos struct{ ancho, alto int }
 
 // Atajos muestra la lista de atajos; la abre el botón "?" en una ventana emergente.
 func Atajos() error {
+	sincronizarTema(false)
 	_, err := tea.NewProgram(&atajos{}, tea.WithAltScreen()).Run()
 	return err
 }
