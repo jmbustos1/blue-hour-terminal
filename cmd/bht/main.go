@@ -25,6 +25,8 @@ const uso = `uso: bht <orden> [pestaña]
   panel | barra | atajos    interfaces; las lanzan las órdenes de arriba
   estilo [clasico|bloques]  cambia el aspecto en vivo y lo recuerda
   estilo aplicar            vuelve a poner el estilo guardado (lo llama ~/.tmux.conf)
+  hooks instalar|quitar [carpeta...]
+                      pone o quita los hooks de Claude Code de bht (estado del agente)
   sesiones            lista las sesiones encontradas, para diagnóstico
   limpiar-guardado <archivo>
                       quita el panel del guardado de tmux-resurrect (hook post-save-layout)
@@ -75,6 +77,8 @@ func main() {
 		for _, s := range claude.NuevoLector(claude.Perfiles(home)).Leer() {
 			fmt.Printf("%s\t%s\t%s\t%s\t%s\t%s\n", s.Modificada.Format("2006-01-02 15:04"), s.Perfil.Nombre, s.ID, s.Rama, s.Dir, s.Titulo)
 		}
+	case "hooks":
+		err = hooks()
 	case "limpiar-guardado":
 		if len(os.Args) < 3 {
 			fmt.Fprint(os.Stderr, uso)
@@ -116,4 +120,33 @@ func limpiarGuardado(ruta string) error {
 		quedan = append(quedan, l)
 	}
 	return os.WriteFile(ruta, []byte(strings.Join(quedan, "\n")), 0o644)
+}
+
+// hooks instala o quita los hooks de Claude Code de bht en cada perfil
+// (~/.claude, ~/.claude-*). Uso: bht hooks instalar|quitar [carpeta...]
+func hooks() error {
+	if len(os.Args) < 3 || (os.Args[2] != "instalar" && os.Args[2] != "quitar") {
+		return fmt.Errorf("uso: bht hooks instalar|quitar [carpeta...]")
+	}
+	dirs := os.Args[3:]
+	if len(dirs) == 0 {
+		home, _ := os.UserHomeDir()
+		dirs = claude.DirsConfig(home)
+	}
+	if len(dirs) == 0 {
+		fmt.Println("no se encontró ninguna configuración de Claude Code (~/.claude)")
+		return nil
+	}
+	for _, d := range dirs {
+		f := claude.InstalarHooks
+		if os.Args[2] == "quitar" {
+			f = claude.QuitarHooks
+		}
+		ruta, err := f(d)
+		if err != nil {
+			return err
+		}
+		fmt.Println("  " + ruta)
+	}
+	return nil
 }
