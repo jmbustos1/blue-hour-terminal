@@ -1,0 +1,22 @@
+--- a/screen-redraw.c
++++ b/screen-redraw.c
+@@ -606,7 +606,7 @@
+ 	else
+ 		wy = bottom;
+ 
+-	sx = wp->xoff + 2;
++	sx = wp->xoff; /* tnt: el título empieza en el borde del panel */
+ 	ex = right - 1;
+ 	if (sx > ex)
+ 		return;
+--- a/window.c
++++ b/window.c
+@@ -2890,7 +2890,7 @@
+ 	 * The border formats start 2 off but that isn't reflected in
+ 	 * the stored bounds of the range.
+ 	 */
+-	return (style_ranges_get_range(srs, x - wp->xoff - 2));
++	return (style_ranges_get_range(srs, x - wp->xoff)); /* tnt: sin desplazamiento */
+ }
+ 
+ enum pane_lines

@@ -1,0 +1,50 @@
+# Pendientes
+
+Ideas sacadas de cmux, Rex y Ghostty, y tareas abiertas del proyecto.
+
+## Funcionalidades propuestas
+
+Orden sugerido: **3 → 2 → 1 → 4**. Después, el resto según interés.
+
+### Prioritarias
+
+| # | Idea | Origen | Qué hace | Esfuerzo |
+|---|---|---|---|---|
+| 1 | Reanudar los Claudes tras reiniciar | cmux | Guardar qué sesión de Claude corría en cada panel junto al guardado de resurrect. Al restaurar, el panel lateral ofrece reanudar cada Claude en su panel. | Medio |
+| 2 | Centro de avisos y "ir al siguiente" | cmux | `Alt+u` salta al panel del Claude que espera o que terminó hace menos tiempo. Una pestaña "Avisos" en el panel lateral muestra qué pidió cada uno, cuándo y en qué pestaña. | Bajo |
+| 3 | Enlaces clicables (OSC 8) | Ghostty, cmux | Activar `terminal-features hyperlinks` en tmux para que los enlaces de Claude Code y otras herramientas (archivos, PR, URL) se abran con `Ctrl+clic`. | Muy bajo |
+| 4 | Paleta de comandos | Ghostty | `Alt+p` abre una ventana flotante con buscador de acciones, sesiones de Claude y worktrees. | Medio |
+
+### Otras
+
+| # | Idea | Origen | Qué hace | Esfuerzo |
+|---|---|---|---|---|
+| 5 | Puertos abiertos por pestaña | cmux | Mostrar los servidores que escuchan en cada pestaña (`localhost:3000`) como enlaces en la vista Git o en la barra. | Medio |
+| 6 | Tiempo de trabajo del agente | Ghostty | Mostrar cuánto lleva trabajando cada Claude ("◐ 4m") para ver cuál se atascó. | Bajo |
+| 7 | Atenuar los paneles sin foco | Ghostty | Texto más apagado en los paneles inactivos. Opcional. | Muy bajo |
+| 8 | Terminal desplegable | Ghostty | `` Alt+` `` abre un shell flotante con bordes redondeados que sigue vivo al cerrarlo. | Bajo |
+| 9 | Modo espectador | Rex | Otra persona ve la sesión sin escribir (`tmux attach -r`), con rda como transporte. | Medio (toca rda) |
+
+### Descartadas
+
+- **Navegador integrado (cmux):** no es posible dentro de un terminal. Abrir enlaces en el navegador cubre la necesidad.
+- **Pestañas nativas y animaciones (Ghostty, Rex):** necesitan ser el emulador de terminal, no un programa dentro de tmux.
+
+## Por confirmar en uso real
+
+- Los botones ⤢ ⇱ × de cada panel con el tmux parcheado.
+- Abrir el navegador desde la vista Git (`Alt+g`).
+- El hover del panel lateral y de la barra.
+
+## Otras tareas
+
+- Borrar la carpeta vieja `tokyo-night-terminal` y el alias `~/.local/bin/tnt` cuando `bht` lleve un tiempo sin problemas.
+- Revisar el guardado automático de tmux-continuum (en un momento pareció detenido).
+- Documentar `bht` y los estilos en Notion cuando esté confirmado.
+- Primer commit del repositorio.
+
+## Hecho
+
+- 2026-11-30: renombrado a blue-hour-terminal (`bht`).
+- 2026-11-30: arrastrar pestañas con el ratón (`~/.config/tmux/arrastrar.sh`).
+- 2026-12-01: sin parpadeo al cambiar de pestaña: el panel lateral y la barra se intercambian con un hueco en cada pestaña (swap-pane) en vez de moverse.
