@@ -52,3 +52,8 @@ Orden sugerido: **3 → 2 → 1 → 4**. Después, el resto según interés.
 - 2026-12-01: `install.sh` (y `--desinstalar`): comprueba dependencias, compila, instala la configuración y los plugins de tmux, y pone los hooks de Claude Code (`bht hooks`).
 - 2026-12-01: temas de color en YAML (`bht tema`, `~/.config/bht/config.yml`, temas propios en `~/.config/bht/temas/`). Incluidos: tokyonight y aetern.
 - 2026-12-01: Aetern pasa a ser el tema por defecto (Tokyo Night sigue disponible con `bht tema tokyonight`).
+- 2026-12-02: macOS: pbcopy, avisos con osascript, Terminal.app sin color de 24 bits, ⌥ en vez de Alt en la interfaz. Ghostty recomendado (`extras/ghostty/`).
+- 2026-12-02: `Ctrl+Espacio` + tecla = Alt + tecla, en cualquier terminal.
+- 2026-12-02: estilo bloques por defecto; el tema pone también el color del texto.
+- 2026-12-02: arreglos: el panel lateral se recoloca al restaurar con Alt+z; una sola barra al restaurar la sesión; el hover no se apaga con el ratón quieto.
+- 2026-12-02: v0.1.0 publicada con GitHub Actions (binarios de bht y tmux parcheado para linux-amd64, linux-arm64 y darwin-arm64). `install.sh` los descarga, sin sudo; probado en Ubuntu 22.04 y 24.04 limpios (arm64 y amd64).
