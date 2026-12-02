@@ -307,7 +307,7 @@ func (m *modelo) raton(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if m.vista == vistaGit {
 		return m.ratonGit(e)
 	}
-	_, mapa := m.lista()
+	mapa := m.mapaLista()
 	enLista := func() int {
 		i := e.Y - filaLista + m.desde
 		if e.Y < filaLista || e.Y >= m.alto-filasPie || i < 0 || i >= len(mapa) {
@@ -346,10 +346,10 @@ func (m *modelo) raton(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *modelo) desplazar(d int) {
-	lineas, _ := m.lista()
+	n := len(m.filas())
 	alto := m.alto - filaLista - filasPie
 	m.desde += d
-	if max := len(lineas) - alto; m.desde > max {
+	if max := n - alto; m.desde > max {
 		m.desde = max
 	}
 	if m.desde < 0 {
@@ -475,10 +475,18 @@ func (m *modelo) fila(fondo lipgloss.Color, segs ...seg) string {
 }
 
 // lista devuelve las líneas de la lista y, para cada una, el índice del elemento (-1 si es un título).
-func (m *modelo) lista() ([]string, []int) {
-	var lineas []string
-	var mapa []int
-	añadir := func(l string, i int) { lineas = append(lineas, l); mapa = append(mapa, i) }
+// renglon es una fila de la lista de sesiones, sin dibujar: dibujar todas
+// las filas en cada movimiento del ratón era lento con cientos de sesiones
+// (Historial completo), así que se dibujan solo las visibles.
+type renglon struct {
+	item    int    // índice en m.items; -1 en títulos de sección y separadores
+	tipo    byte   // 's' título de sección, 'b' separador, 't' título de la sesión, 'd' detalle
+	seccion string // texto del título de sección
+}
+
+// filas arma la lista de filas: barato, no dibuja nada.
+func (m *modelo) filas() []renglon {
+	fs := make([]renglon, 0, 2*len(m.items)+4)
 	seccion := ""
 	for i, it := range m.items {
 		s := "HISTORIAL"
@@ -487,44 +495,68 @@ func (m *modelo) lista() ([]string, []int) {
 		}
 		if s != seccion {
 			if seccion != "" {
-				añadir(m.fila(tema.Fondo), -1)
+				fs = append(fs, renglon{item: -1, tipo: 'b'})
 			}
-			añadir(m.fila(tema.Fondo, seg{"  " + s, tema.Comentario, true}), -1)
+			fs = append(fs, renglon{item: -1, tipo: 's', seccion: s})
 			seccion = s
 		}
-		fondo := tema.Fondo
-		barra := seg{"  ", tema.Fondo, false}
-		switch {
-		case i == m.cursor && !m.enPestanas && m.enfocado:
-			fondo = tema.FondoSel
-			barra = seg{"▌ ", tema.Azul, false}
-		case i == m.cursor && !m.enPestanas:
-			fondo = tema.FondoHover // sin foco: la selección se ve apagada
-			barra = seg{"▌ ", tema.Comentario, false}
-		case i == m.hover:
-			fondo = tema.FondoHover
-		}
-		marca, color := "○ ", tema.Comentario
-		if it.panel != nil {
-			switch it.panel.Agente {
-			case "espera":
-				marca, color = "● ", tema.Ambar
-			case "listo":
-				marca, color = "● ", tema.Verde
-			case "trabajando":
-				marca, color = "◐ ", tema.Azul
-			default:
-				marca, color = "● ", tema.Cian
-			}
-		}
-		tit := tema.Texto
-		if i == m.cursor && !m.enPestanas && m.enfocado {
-			tit = tema.Azul
-		}
-		añadir(m.fila(fondo, barra, seg{marca, color, false}, seg{it.s.Titulo, tit, it.panel != nil}), i)
-		añadir(m.fila(fondo, seg{strings.Repeat(" ", 4), tema.Tenue, false}, seg{m.detalle(it), tema.Tenue, false}), i)
+		fs = append(fs, renglon{item: i, tipo: 't'}, renglon{item: i, tipo: 'd'})
 	}
-	return lineas, mapa
+	return fs
+}
+
+// mapaLista: para cada fila de la lista, el índice de su sesión (o -1).
+func (m *modelo) mapaLista() []int {
+	fs := m.filas()
+	mapa := make([]int, len(fs))
+	for l, f := range fs {
+		mapa[l] = f.item
+	}
+	return mapa
+}
+
+// pintar dibuja una fila de la lista.
+func (m *modelo) pintar(f renglon) string {
+	switch f.tipo {
+	case 'b':
+		return m.fila(tema.Fondo)
+	case 's':
+		return m.fila(tema.Fondo, seg{"  " + f.seccion, tema.Comentario, true})
+	}
+	i, it := f.item, m.items[f.item]
+	fondo := tema.Fondo
+	barra := seg{"  ", tema.Fondo, false}
+	switch {
+	case i == m.cursor && !m.enPestanas && m.enfocado:
+		fondo = tema.FondoSel
+		barra = seg{"▌ ", tema.Azul, false}
+	case i == m.cursor && !m.enPestanas:
+		fondo = tema.FondoHover // sin foco: la selección se ve apagada
+		barra = seg{"▌ ", tema.Comentario, false}
+	case i == m.hover:
+		fondo = tema.FondoHover
+	}
+	if f.tipo == 'd' {
+		return m.fila(fondo, seg{strings.Repeat(" ", 4), tema.Tenue, false}, seg{m.detalle(it), tema.Tenue, false})
+	}
+	marca, color := "○ ", tema.Comentario
+	if it.panel != nil {
+		switch it.panel.Agente {
+		case "espera":
+			marca, color = "● ", tema.Ambar
+		case "listo":
+			marca, color = "● ", tema.Verde
+		case "trabajando":
+			marca, color = "◐ ", tema.Azul
+		default:
+			marca, color = "● ", tema.Cian
+		}
+	}
+	tit := tema.Texto
+	if i == m.cursor && !m.enPestanas && m.enfocado {
+		tit = tema.Azul
+	}
+	return m.fila(fondo, barra, seg{marca, color, false}, seg{it.s.Titulo, tit, it.panel != nil})
 }
 
 func (m *modelo) detalle(it item) string {
@@ -562,7 +594,7 @@ func hace(t time.Time) string {
 
 // visible ajusta el desplazamiento para que el elemento seleccionado se vea.
 func (m *modelo) visible() {
-	_, mapa := m.lista()
+	mapa := m.mapaLista()
 	alto := m.alto - filaLista - filasPie
 	ini, fin := -1, -1
 	for l, i := range mapa {
@@ -665,12 +697,13 @@ func (m *modelo) View() string {
 	}
 	out = append(out, m.fila(tema.Fondo, seg{strings.Repeat("─", m.ancho), tema.Borde, false}))
 
-	lineas, _ := m.lista()
+	fs := m.filas()
 	alto := m.alto - filaLista - filasPie
+	var lineas []string // solo cuando no hay lista: avisos
 	switch {
 	case !m.cargado:
 		lineas = []string{m.fila(tema.Fondo), m.fila(tema.Fondo, seg{"  Leyendo sesiones…", tema.Comentario, false})}
-	case len(lineas) == 0:
+	case len(fs) == 0:
 		vacio := "  No hay sesiones de este panel"
 		if m.consulta != "" {
 			vacio = "  Nada coincide con la búsqueda"
@@ -679,9 +712,13 @@ func (m *modelo) View() string {
 			m.fila(tema.Fondo, seg{"  ↑ → para el historial completo", tema.Comentario, false})}
 	}
 	for i := 0; i < alto; i++ {
-		if j := m.desde + i; j < len(lineas) {
+		j := m.desde + i
+		switch {
+		case lineas != nil && j < len(lineas):
 			out = append(out, lineas[j])
-		} else {
+		case lineas == nil && j < len(fs):
+			out = append(out, m.pintar(fs[j])) // solo las filas visibles
+		default:
 			out = append(out, m.fila(tema.Fondo))
 		}
 	}
