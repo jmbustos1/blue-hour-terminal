@@ -51,3 +51,4 @@ Orden sugerido: **3 → 2 → 1 → 4**. Después, el resto según interés.
 - 2026-12-01: la configuración de tmux y los scripts viven en el repo (`tmux/`); `make instalar` los deja en `~/.config/bht/tmux`.
 - 2026-12-01: `install.sh` (y `--desinstalar`): comprueba dependencias, compila, instala la configuración y los plugins de tmux, y pone los hooks de Claude Code (`bht hooks`).
 - 2026-12-01: temas de color en YAML (`bht tema`, `~/.config/bht/config.yml`, temas propios en `~/.config/bht/temas/`). Incluidos: tokyonight y aetern.
+- 2026-12-01: Aetern pasa a ser el tema por defecto (Tokyo Night sigue disponible con `bht tema tokyonight`).

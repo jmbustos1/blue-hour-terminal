@@ -71,7 +71,7 @@ func ElegirTema(nombre string) error {
 }
 
 // Aplicar pone en tmux el tema y el estilo guardados, en una sola llamada (un
-// solo redibujado). Si el tema tiene un error, aplica Tokyo Night y lo avisa.
+// solo redibujado). Si el tema tiene un error, aplica el tema por defecto y lo avisa.
 func Aplicar() error {
 	p, c, errTema := tema.Actual()
 	nombre := Guardado()

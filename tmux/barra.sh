@@ -1,7 +1,7 @@
 #!/bin/sh
 # Dibuja la barra de pestañas como la de un terminal nativo:
 #  - 3 filas de alto: relleno, etiquetas, relleno; la pestaña activa lleva una
-#    línea azul abajo (tema Tokyo Night)
+#    línea del color de acento abajo
 #  - el ancho se reparte: pocas pestañas = anchas (hasta MAX); muchas = se estrechan (hasta MIN)
 #  - si en la pestaña corre Claude Code, muestra el título que pone Claude
 #    (icono + nombre de la sesión) en vez del nombre de la carpeta
@@ -15,13 +15,13 @@
 # Lo llaman los hooks de bht.conf al abrir/cerrar pestañas o cambiar el tamaño.
 MAX=38; MIN=17
 # Colores: los del tema (~/.config/bht/config.yml), que `bht estilo aplicar`
-# deja en las opciones @bht_c_<rol> de tmux. Si aún no están, Tokyo Night.
+# deja en las opciones @bht_c_<rol> de tmux. Si aún no están, Aetern (el tema por defecto).
 eval "$(tmux show-options -g 2>/dev/null | sed -n 's/^@bht_c_\([a-z_]*\) "\{0,1\}\(#[0-9a-fA-F]\{6\}\)"\{0,1\}$/C_\1=\2/p')"
-BG_TAB=${C_fondo_alto:-#1f2335}; BG_ACT=${C_superficie:-#292e42}; FG_TAB=${C_tenue:-#737aa2}
-FG_SEP=${C_borde:-#3b4261}; ACENTO=${C_acento:-#7aa2f7}; FG_ACT=${C_texto:-#c0caf5}
+BG_TAB=${C_fondo_alto:-#161d2a}; BG_ACT=${C_superficie:-#232d3f}; FG_TAB=${C_tenue:-#7c8993}
+FG_SEP=${C_borde:-#34425a}; ACENTO=${C_acento:-#6aa6e8}; FG_ACT=${C_texto:-#c2ccd3}
 FG_BTN=$FG_TAB; FG_MAS=$ACENTO
 BTN_I=$BG_ACT; BTN_A=$FG_SEP                # fondo de los botones (pestaña normal / activa)
-AMBAR=${C_ambar:-#e0af68}; VERDE=${C_verde:-#9ece6a}; GRIS=${C_comentario:-#565f89}
+AMBAR=${C_ambar:-#d6a75e}; VERDE=${C_verde:-#86b89a}; GRIS=${C_comentario:-#56636f}
 TITULO_PROPIO='^(claude)$'      # programas cuyo título se muestra en la pestaña
 
 rep() { i=0; s=''; while [ "$i" -lt "$1" ]; do s="$s$2"; i=$((i + 1)); done; printf '%s' "$s"; }

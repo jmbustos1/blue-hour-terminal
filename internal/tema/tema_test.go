@@ -26,12 +26,12 @@ func TestTemasIncluidosCompletos(t *testing.T) {
 func TestConfigYTemaPropio(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("BHT_CONFIG_DIR", dir)
-	// sin config.yml: Tokyo Night y el estilo del archivo antiguo
+	// sin config.yml: Aetern y el estilo del archivo antiguo
 	os.WriteFile(filepath.Join(dir, "estilo"), []byte("bloques\n"), 0o644)
-	if c := LeerConfig(); c.Tema != "tokyonight" || c.Estilo != "bloques" {
+	if c := LeerConfig(); c.Tema != "aetern" || c.Estilo != "bloques" {
 		t.Errorf("config por defecto = %+v", c)
 	}
-	// tema propio parcial: lo que falta sale de Tokyo Night
+	// tema propio parcial: lo que falta sale de Aetern
 	os.MkdirAll(filepath.Join(dir, "temas"), 0o755)
 	os.WriteFile(filepath.Join(dir, "temas", "mio.yml"), []byte("colores:\n  acento: \"#FF9E64\"\n"), 0o644)
 	GuardarConfig(Config{Tema: "mio", Estilo: "clasico", Colores: map[string]string{"verde": "#00ff00"}})
@@ -39,12 +39,12 @@ func TestConfigYTemaPropio(t *testing.T) {
 	if err != nil || c.Tema != "mio" {
 		t.Fatalf("Actual: %v %+v", err, c)
 	}
-	if p["acento"] != "#ff9e64" || p["verde"] != "#00ff00" || p["fondo"] != "#1a1b26" {
+	if p["acento"] != "#ff9e64" || p["verde"] != "#00ff00" || p["fondo"] != "#0f1320" {
 		t.Errorf("paleta = %v", p)
 	}
-	// errores: color mal escrito o rol desconocido → Tokyo Night y error
+	// errores: color mal escrito o rol desconocido → Aetern y error
 	GuardarConfig(Config{Tema: "mio", Colores: map[string]string{"acento": "azul"}})
-	if p, _, err := Actual(); err == nil || p["acento"] != "#7aa2f7" {
+	if p, _, err := Actual(); err == nil || p["acento"] != "#6aa6e8" {
 		t.Errorf("color no válido: err=%v acento=%s", err, p["acento"])
 	}
 	if _, err := Cargar("tokyonight", map[string]string{"fondoo": "#000000"}); err == nil {

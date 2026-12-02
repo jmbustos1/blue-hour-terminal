@@ -4,7 +4,7 @@
 // Un tema es un YAML con 16 colores con nombre según su uso (los Roles). Los
 // temas incluidos van dentro del binario (temas/*.yml); el usuario puede añadir
 // los suyos en ~/.config/bht/temas/<nombre>.yml y cambiar colores sueltos en
-// config.yml. Los colores que un tema no define se toman de Tokyo Night.
+// config.yml. Los colores que un tema no define se toman del tema por defecto (Aetern).
 package tema
 
 import (
@@ -24,7 +24,7 @@ import (
 var integrados embed.FS
 
 // PorDefecto es el tema que se usa si config.yml no dice otro.
-const PorDefecto = "tokyonight"
+const PorDefecto = "aetern"
 
 // Roles son los nombres de los colores de un tema.
 var Roles = []string{
@@ -148,7 +148,7 @@ func Descripcion(nombre string) (string, string) {
 var hex = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 // Cargar arma la paleta de un tema con los cambios de extra encima. Los roles
-// que falten se toman de Tokyo Night.
+// que falten se toman del tema por defecto.
 func Cargar(nombre string, extra map[string]string) (Paleta, error) {
 	base, err := leerTema(PorDefecto)
 	if err != nil {
@@ -186,7 +186,7 @@ func esRol(k string) bool {
 }
 
 // Actual devuelve la paleta de config.yml. Si el tema o algún color está mal,
-// devuelve Tokyo Night junto con el error.
+// devuelve el tema por defecto junto con el error.
 func Actual() (Paleta, Config, error) {
 	c := LeerConfig()
 	p, err := Cargar(c.Tema, c.Colores)
@@ -199,20 +199,20 @@ func Actual() (Paleta, Config, error) {
 // ---------- colores de las interfaces (Bubble Tea / Lip Gloss) ----------
 
 var (
-	Fondo      = lipgloss.Color("#16161e") // fondo del panel lateral y de la barra
-	Base       = lipgloss.Color("#1a1b26") // fondo de las ventanas emergentes
-	FondoSel   = lipgloss.Color("#283457") // elemento seleccionado
-	FondoHover = lipgloss.Color("#1f2335") // elemento bajo el ratón
-	Texto      = lipgloss.Color("#c0caf5")
-	Comentario = lipgloss.Color("#565f89")
-	Tenue      = lipgloss.Color("#737aa2")
-	Borde      = lipgloss.Color("#3b4261")
-	Azul       = lipgloss.Color("#7aa2f7") // el acento del tema
-	Verde      = lipgloss.Color("#9ece6a")
-	Ambar      = lipgloss.Color("#e0af68")
-	Morado     = lipgloss.Color("#bb9af7")
-	Cian       = lipgloss.Color("#7dcfff")
-	Rojo       = lipgloss.Color("#f7768e")
+	Fondo      = lipgloss.Color("#0a0d17") // fondo del panel lateral y de la barra
+	Base       = lipgloss.Color("#0f1320") // fondo de las ventanas emergentes
+	FondoSel   = lipgloss.Color("#1d3354") // elemento seleccionado
+	FondoHover = lipgloss.Color("#161d2a") // elemento bajo el ratón
+	Texto      = lipgloss.Color("#c2ccd3")
+	Comentario = lipgloss.Color("#56636f")
+	Tenue      = lipgloss.Color("#7c8993")
+	Borde      = lipgloss.Color("#34425a")
+	Azul       = lipgloss.Color("#6aa6e8") // el acento del tema
+	Verde      = lipgloss.Color("#86b89a")
+	Ambar      = lipgloss.Color("#d6a75e")
+	Morado     = lipgloss.Color("#7c9fd1")
+	Cian       = lipgloss.Color("#7fc8d8")
+	Rojo       = lipgloss.Color("#d77a6a")
 )
 
 // Usar pone los colores de las interfaces. En el estilo "bloques" el panel
