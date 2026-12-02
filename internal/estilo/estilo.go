@@ -22,12 +22,12 @@ import (
 // Nombres válidos.
 var Nombres = []string{"clasico", "bloques"}
 
-// Guardado devuelve el estilo elegido ("clasico" si no hay ninguno).
+// Guardado devuelve el estilo elegido ("bloques" si no hay ninguno).
 func Guardado() string {
 	if e := tema.LeerConfig().Estilo; valido(e) {
 		return e
 	}
-	return "clasico"
+	return "bloques"
 }
 
 func valido(n string) bool {
@@ -148,7 +148,9 @@ func Opciones(estilo string, p tema.Paleta) [][]string {
 			// el fondo del borde sale del tema, no del terminal (que puede ser de otro color)
 			[]string{"pane-border-style", "fg=" + p["borde"] + ",bg=" + p["fondo"]},
 			[]string{"pane-active-border-style", "fg=" + p["borde"] + ",bg=" + p["fondo"]},
-			[]string{"window-style", "bg=" + p["fondo"]},
+			// también el color del texto: el perfil del terminal puede ser claro
+			// (texto negro), y quedaría negro sobre el fondo oscuro del tema
+			[]string{"window-style", "bg=" + p["fondo"] + ",fg=" + p["texto"]},
 			[]string{"window-active-style", "default"},
 			[]string{"pane-border-format", formato},
 			[]string{"status-interval", "15"},
@@ -173,8 +175,8 @@ func Opciones(estilo string, p tema.Paleta) [][]string {
 		[]string{"pane-border-lines", "spaces"},
 		[]string{"pane-border-style", "fg=" + franja + ",bg=" + franja},
 		[]string{"pane-active-border-style", "fg=" + franja + ",bg=" + franja},
-		[]string{"window-style", "bg=" + bloque},
-		[]string{"window-active-style", "bg=" + bloque},
+		[]string{"window-style", "bg=" + bloque + ",fg=" + p["texto"]},
+		[]string{"window-active-style", "bg=" + bloque + ",fg=" + p["texto"]},
 		[]string{"pane-border-format", formato},
 		[]string{"status-interval", "5"},
 	)

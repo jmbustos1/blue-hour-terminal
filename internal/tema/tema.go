@@ -63,7 +63,7 @@ func archivoConfig() string { return filepath.Join(Dir(), "config.yml") }
 // LeerConfig lee config.yml. Si no existe, usa el tema por defecto y el
 // estilo del archivo "estilo" de versiones anteriores, si lo hay.
 func LeerConfig() Config {
-	c := Config{Tema: PorDefecto, Estilo: "clasico"}
+	c := Config{Tema: PorDefecto, Estilo: "bloques"}
 	if b, err := os.ReadFile(archivoConfig()); err == nil {
 		yaml.Unmarshal(b, &c)
 	} else if b, err := os.ReadFile(filepath.Join(Dir(), "estilo")); err == nil {
@@ -75,7 +75,7 @@ func LeerConfig() Config {
 		c.Tema = PorDefecto
 	}
 	if c.Estilo == "" {
-		c.Estilo = "clasico"
+		c.Estilo = "bloques"
 	}
 	return c
 }

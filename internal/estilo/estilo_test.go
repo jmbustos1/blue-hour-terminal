@@ -17,7 +17,7 @@ func TestTokyoNightIgualQueAntes(t *testing.T) {
 		{"clasico", "mode-style", "bg=#283457,fg=#c0caf5"},
 		{"clasico", "status-style", "bg=#16161e,fg=#565f89"},
 		{"clasico", "message-style", "bg=#292e42,fg=#7aa2f7"},
-		{"clasico", "window-style", "bg=#1a1b26"},
+		{"clasico", "window-style", "bg=#1a1b26,fg=#c0caf5"},
 		{"clasico", "message-command-style", "bg=#292e42,fg=#7aa2f7"},
 		{"clasico", "menu-style", "bg=#1f2335,fg=#c0caf5"},
 		{"clasico", "menu-selected-style", "bg=#283457,fg=#7aa2f7"},

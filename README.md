@@ -137,7 +137,7 @@ Tiene botones para las acciones de los atajos: pestaña nueva, panel al lado o d
 ```bash
 bht tema                 # lista los temas, con una muestra de sus colores
 bht tema tokyonight      # cambia de tema en vivo
-bht estilo bloques       # paneles como bloques separados
+bht estilo bloques       # paneles como bloques separados (por defecto)
 bht estilo clasico       # paneles con bordes finos
 ```
 

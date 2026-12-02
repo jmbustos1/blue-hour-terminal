@@ -162,7 +162,7 @@ instalar() {
   echo
   echo "  Alt+c sesiones de Claude · Alt+g Git · Alt+n barra de comandos · Alt+t pestaña nueva"
   echo "  Sin Alt: Ctrl+Espacio y la tecla (Ctrl+Espacio c = Alt+c)"
-  echo "  Estilo de bloques:  bht estilo bloques   (volver: bht estilo clasico)"
+  echo "  Estilo con bordes finos:  bht estilo clasico   (volver: bht estilo bloques)"
   if [ "$sistema" = Darwin ]; then
     echo
     aviso "En macOS, para usar Alt+… directamente el terminal tiene que mandar Option como Alt."
