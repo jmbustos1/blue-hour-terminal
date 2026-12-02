@@ -6,6 +6,11 @@ theme = aetern
 # La Option izquierda hace de Alt (Alt+c, Alt+n…). La derecha sigue escribiendo
 # caracteres como @ [ ] { } en teclados español y latinoamericano.
 macos-option-as-alt = left
+# Ghostty manda por defecto Esc b / Esc f con Option+←/→. Así llegan a tmux como
+# Alt+←/→ (moverse entre paneles); con un solo panel, tmux le manda a la shell
+# Esc b / Esc f igualmente (saltar por palabras).
+keybind = alt+arrow_left=unbind
+keybind = alt+arrow_right=unbind
 
 font-size = 13
 window-padding-x = 4
