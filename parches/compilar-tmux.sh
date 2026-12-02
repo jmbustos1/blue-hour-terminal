@@ -62,6 +62,10 @@ CPPFLAGS="-I$D/include -I$D/include/ncursesw"
 LDFLAGS="-L$D/lib"
 LIBNCURSES_CFLAGS="-I$D/include/ncursesw"
 LIBNCURSES_LIBS="-L$D/lib -lncursesw"
+# tmux busca primero "tinfo": si el sistema tiene las cabeceras de ncurses, se
+# enlazaría con su libtinfo. Así usa también la ncurses estática.
+LIBTINFO_CFLAGS=$LIBNCURSES_CFLAGS
+LIBTINFO_LIBS=$LIBNCURSES_LIBS
 LIBEVENT_CFLAGS="-I$D/include"
 LIBEVENT_LIBS="-L$D/lib -levent_core"
 EXTRA=
@@ -78,7 +82,7 @@ if [ "$(uname -s)" = Darwin ]; then
   export LIBUTF8PROC_CFLAGS="-I$D/include" LIBUTF8PROC_LIBS="$D/lib/libutf8proc.a"
   EXTRA="--enable-utf8proc --disable-jemalloc"
 fi
-export CPPFLAGS LDFLAGS LIBNCURSES_CFLAGS LIBNCURSES_LIBS LIBEVENT_CFLAGS LIBEVENT_LIBS
+export CPPFLAGS LDFLAGS LIBNCURSES_CFLAGS LIBNCURSES_LIBS LIBTINFO_CFLAGS LIBTINFO_LIBS LIBEVENT_CFLAGS LIBEVENT_LIBS
 
 paso "tmux 3.8 con el parche"
 abrir tmux-3.8

@@ -20,7 +20,7 @@ jobs:
         include:
           - { runner: ubuntu-22.04,     so: linux,  arq: amd64 }
           - { runner: ubuntu-22.04-arm, so: linux,  arq: arm64 }
-          - { runner: macos-14,         so: darwin, arq: arm64 }
+          - { runner: macos-15,         so: darwin, arq: arm64 }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
