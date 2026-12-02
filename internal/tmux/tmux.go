@@ -426,8 +426,14 @@ func enSuSitio(id, ventana string, barra bool) bool {
 // la barra recordada se abre de nuevo, ocupando el hueco de esta pestaña si lo
 // hay (los de las demás siguen sirviendo); los huecos del lateral sobran.
 func Seguir(ventana string) {
+	// al arrancar tmux, continuum restaura las pestañas una a una y cada cambio
+	// de pestaña lanza un `bht seguir`: sin candado, todos ven que no hay barra
+	// y cada uno crea la suya
+	defer candado("seguir")()
 	for _, barra := range []bool{false, true} {
 		ps := PanelesSesion(ventana)
+		quitarRepetidas(ps, ventana, barra)
+		ps = PanelesSesion(ventana)
 		p, hay := pieza(ps, barra)
 		switch {
 		case hay && p.Ventana != ventana:
@@ -437,6 +443,49 @@ func Seguir(ventana string) {
 		case !hay:
 			quitarHuecos(ventana, barra)
 		}
+	}
+}
+
+// quitarRepetidas cierra las piezas de más: debe haber un lateral y una barra
+// por sesión como mucho. Se queda con la de esta pestaña, si la hay.
+func quitarRepetidas(ps []Panel, ventana string, barra bool) {
+	var piezas []Panel
+	for _, p := range ps {
+		if !p.Hueco && ((barra && p.Barra) || (!barra && p.Lateral)) {
+			piezas = append(piezas, p)
+		}
+	}
+	if len(piezas) < 2 {
+		return
+	}
+	queda := 0
+	for i, p := range piezas {
+		if p.Ventana == ventana {
+			queda = i
+			break
+		}
+	}
+	for i, p := range piezas {
+		if i != queda {
+			Cerrar(p.ID)
+		}
+	}
+}
+
+// candado pone en fila las órdenes de bht con el mismo nombre, también entre
+// procesos. Devuelve la función que lo suelta.
+func candado(nombre string) func() {
+	f, err := os.OpenFile(filepath.Join(os.TempDir(), fmt.Sprintf("bht-%d-%s.lock", os.Getuid(), nombre)), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return func() {}
+	}
+	if syscall.Flock(int(f.Fd()), syscall.LOCK_EX) != nil {
+		f.Close()
+		return func() {}
+	}
+	return func() {
+		syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+		f.Close()
 	}
 }
 
@@ -472,12 +521,7 @@ func recordarBarra(abierta bool) {
 func Ordenar(ventana string) {
 	// el hook de tmux y bht pueden pedirlo a la vez: si dos recolocaciones se
 	// cruzan, los intercambios de paneles se pisan. Un candado las pone en fila.
-	if f, err := os.OpenFile(filepath.Join(os.TempDir(), fmt.Sprintf("bht-%d-orden.lock", os.Getuid())), os.O_CREATE|os.O_RDWR, 0o600); err == nil {
-		defer f.Close()
-		if syscall.Flock(int(f.Fd()), syscall.LOCK_EX) == nil {
-			defer syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
-		}
-	}
+	defer candado("orden")()
 	if z, _ := Run("display-message", "-p", "-t", ventana, "#{window_zoomed_flag}"); z == "1" {
 		return // con un panel ampliado no se toca nada
 	}
