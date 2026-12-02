@@ -31,9 +31,13 @@ const uso = `uso: bht <orden> [pestaña]
   hooks instalar|quitar [carpeta...]
                       pone o quita los hooks de Claude Code de bht (estado del agente)
   sesiones            lista las sesiones encontradas, para diagnóstico
+  version             muestra la versión de bht
   limpiar-guardado <archivo>
                       quita el panel del guardado de tmux-resurrect (hook post-save-layout)
 `
+
+// version la pone el compilador: go build -ldflags "-X main.version=0.1.0"
+var version = "dev"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -42,6 +46,9 @@ func main() {
 	}
 	var err error
 	switch os.Args[1] {
+	case "version", "--version", "-v":
+		fmt.Println("bht", version)
+		return
 	case "panel":
 		err = ui.Ejecutar()
 	case "alternar":

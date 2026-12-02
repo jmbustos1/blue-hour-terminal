@@ -1,0 +1,84 @@
+# Publica una versión: al subir una etiqueta v* (git tag v0.2.0 && git push --tags)
+# compila bht y el tmux parcheado para cada sistema y los sube a Releases con
+# SHA256SUMS. install.sh los descarga, así quien instala no necesita Go ni un
+# compilador de C.
+name: publicar
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}   # para probar la compilación sin publicar
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04,     so: linux,  arq: amd64 }
+          - { runner: ubuntu-22.04-arm, so: linux,  arq: arm64 }
+          - { runner: macos-14,         so: darwin, arq: arm64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: La etiqueta coincide con VERSION
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [ "${GITHUB_REF_NAME#v}" = "$(cat VERSION)" ] || { echo "La etiqueta $GITHUB_REF_NAME no coincide con VERSION ($(cat VERSION))"; exit 1; }
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Pruebas
+        run: go test ./...
+
+      - name: bht
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+          go build -trimpath -ldflags "-s -w -X main.version=$(cat VERSION)" -o dist/bht-${{ matrix.so }}-${{ matrix.arq }} ./cmd/bht
+          dist/bht-${{ matrix.so }}-${{ matrix.arq }} version
+
+      - name: tmux con el parche
+        run: |
+          BHT_SRC="$RUNNER_TEMP/src" sh parches/compilar-tmux.sh "$RUNNER_TEMP/tmux"
+          cp "$RUNNER_TEMP/tmux/bin/tmux" dist/tmux-${{ matrix.so }}-${{ matrix.arq }}
+
+      - name: tmux no depende de librerías que no vienen con el sistema
+        run: |
+          t=dist/tmux-${{ matrix.so }}-${{ matrix.arq }}
+          if [ "${{ matrix.so }}" = linux ]; then ldd "$t"; ! ldd "$t" | grep -E "libevent|ncurses|tinfo|utf8proc"
+          else otool -L "$t"; ! otool -L "$t" | tail -n +2 | grep -v -E "^\s+/usr/lib/|^\s+/System/"; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.so }}-${{ matrix.arq }}
+          path: dist/*
+
+  publicar:
+    needs: compilar
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Binarios de bht y de tmux 3.8 con el parche de bht. Instala con: git clone https://github.com/$GITHUB_REPOSITORY && cd blue-hour-terminal && ./install.sh"

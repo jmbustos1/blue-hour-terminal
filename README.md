@@ -12,46 +12,68 @@ Es un único binario en Go (Bubble Tea + Lip Gloss) más una configuración de t
 
 ## Instalación
 
+Funciona igual en macOS y en Linux (Ubuntu 22.04 o más nuevo), sin sudo:
+
 ```bash
 git clone https://github.com/jmbustos1/blue-hour-terminal.git
 cd blue-hour-terminal
 ./install.sh
 ```
 
-Después abre tmux con `tmux new-session -A -s trabajo`. Si ya estabas dentro de tmux, el instalador recarga la configuración.
+Después, en una ventana nueva del terminal:
+
+```bash
+tmux new-session -A -s trabajo
+```
 
 ### Qué necesitas
 
-| Programa | Versión | Para qué |
-|---|---|---|
-| tmux | 3.4 o superior | todo |
-| Go | 1.21 o superior | compilar `bht` (el proyecto descarga la versión que necesita) |
-| git, jq | cualquiera | plugins de tmux y hooks de Claude Code |
-| gh | opcional | ver la pull request en la vista Git |
-| xclip, notify-send | opcional, Linux | copiar al portapapeles y avisos de escritorio |
+Solo `git` y `curl`. El instalador descarga `bht` y tmux 3.8 con el parche de bht ya compilados para tu sistema, de la versión publicada que indica `VERSION`, y comprueba su suma SHA-256. Si falta `jq`, también lo descarga.
 
-Ubuntu 22.04 trae tmux 3.2. Para compilar una versión nueva sin sudo, usa `parches/compilar-tmux.sh` (ver [tmux parcheado](#tmux-parcheado)).
+| Programa | Para qué |
+|---|---|
+| gh (opcional) | ver la pull request en la vista Git |
+| xclip, notify-send (opcional, Linux) | copiar al portapapeles y avisos de escritorio: `sudo apt install xclip libnotify-bin` |
+
+Hay binarios para Linux (amd64 y arm64) y macOS (Apple Silicon). En otro sistema, o con `--compilar`, el instalador compila aquí: hace falta Go 1.21 o más y un compilador de C con make.
 
 ### Qué hace `install.sh`
 
 1. Comprueba lo necesario y dice qué falta y cómo instalarlo.
-2. Compila `bht` en `~/.local/bin/bht`.
+2. Deja `bht` en `~/.local/bin` y el tmux parcheado en `~/.local/opt/tmux-3.8-tnt`.
 3. Copia la configuración de tmux y sus scripts a `~/.config/bht/tmux/`.
 4. Instala los plugins tpm, tmux-resurrect y tmux-continuum, si faltan.
-5. Añade a `~/.tmux.conf` un bloque que carga la configuración de bht. Tu configuración queda intacta, y antes hace una copia `~/.tmux.conf.bak-bht-<fecha>`.
-6. Instala los hooks de Claude Code en cada perfil (`~/.claude`, `~/.claude-*`), con una copia `settings.json.bak-bht`. Tus hooks propios no se tocan.
+5. Añade un bloque a `~/.tmux.conf` que carga la configuración de bht, y otro a `~/.zshrc` o `~/.bashrc` que pone `bht` y su tmux en el PATH. Antes de cambiar un archivo hace una copia `.bak-bht-<fecha>`.
+6. Instala los hooks de Claude Code en cada perfil (`~/.claude`, `~/.claude-*`). Tus hooks propios no se tocan.
+7. En macOS, si tienes Ghostty y no tiene configuración, le pone la de `extras/ghostty/`.
 
-Puedes ejecutar el instalador otra vez para actualizar: lo que ya está instalado se reemplaza, no se duplica.
+Puedes ejecutar el instalador otra vez para actualizar: lo instalado se reemplaza, no se duplica.
 
 | Opción | Qué hace |
 |---|---|
 | `-y` | no pregunta antes de empezar |
 | `--sin-claude` | no toca la configuración de Claude Code |
-| `--desinstalar` | quita el binario, `~/.config/bht`, el bloque de `~/.tmux.conf` y los hooks. Los plugins de tmux se quedan. |
+| `--sin-parche` | usa el tmux del sistema (3.4 o más) en vez del parcheado |
+| `--compilar` | compila `bht` y tmux aquí en vez de descargarlos |
+| `--ghostty` | macOS: instala también Ghostty con brew |
+| `--desinstalar` | quita lo instalado y los bloques añadidos. Se quedan los plugins de tmux, jq y la configuración de Ghostty. |
+
+### Con un agente (Claude Code u otro)
+
+Pide al agente que ejecute, desde la carpeta del repo:
+
+```bash
+./install.sh -y
+```
+
+- No usa sudo, así que no se queda esperando una contraseña.
+- Sin terminal y sin `-y`, no pregunta: sale con un mensaje que pide `-y`.
+- Sale con `0` si todo fue bien, `1` si falta algo y `2` si las opciones son incorrectas. Si falta algo, el mensaje dice la orden exacta para instalarlo. Si esa orden necesita sudo, tiene que ejecutarla la persona (en Claude Code: `! sudo apt install …`) y después el agente vuelve a ejecutar el instalador.
+- Al terminar, la persona tiene que abrir una ventana nueva del terminal y ejecutar `tmux new-session -A -s trabajo`.
 
 ### macOS
 
-Instala las dependencias con `brew install tmux go jq gh`. El resto funciona igual que en Linux: copiar usa `pbcopy`, los avisos de escritorio usan `osascript` y los enlaces se abren con `open`.
+No necesitas Homebrew: el instalador descarga lo necesario. Todo funciona igual que en Linux: copiar usa `pbcopy`, los avisos de escritorio usan `osascript` y los enlaces se abren con `open`. En macOS la barra y la ventana de atajos escriben `⌥` (Option) en vez de `Alt`.
 
 Sin configurar nada, puedes usar `Ctrl+Espacio` en vez de `Alt` (ver [Atajos](#atajos)). En macOS, `Ctrl+Espacio` está libre si en Ajustes del Sistema → Teclado → Funciones rápidas → Fuentes de entrada está desactivado "Seleccionar la fuente de entrada anterior".
 
@@ -203,7 +225,7 @@ tmux-resurrect y tmux-continuum guardan las pestañas y paneles cada 15 minutos.
 
 En el estilo bloques, el tmux de serie empieza la franja de título de cada panel 2 celdas a la derecha del borde, y queda una muesca oscura. `parches/tmux-3.8-titulo-de-panel.patch` corrige eso.
 
-`parches/compilar-tmux.sh` compila tmux 3.8 con el parche en `~/.local/opt/tmux-3.8-tnt`, sin sudo y sin tocar el tmux que usas. Necesita gcc y make. Es opcional: sin el parche, todo funciona igual.
+El instalador pone este tmux en `~/.local/opt/tmux-3.8-tnt` (sin tocar el tmux del sistema). `parches/compilar-tmux.sh [carpeta]` lo compila: libevent, ncurses y utf8proc van dentro del binario, así funciona en otra máquina del mismo sistema. Así se compilan también los binarios publicados. Con `./install.sh --sin-parche` se usa el tmux del sistema y todo funciona igual, salvo esa muesca.
 
 ## Órdenes
 
@@ -243,5 +265,12 @@ go test ./...
 | `internal/git` | rama, cambios, PR y worktrees |
 | `tmux/` | `bht.conf` y los scripts de la barra de pestañas, el mosaico y el estado del agente |
 | `parches/` | parche y script para compilar tmux 3.8 |
+
+### Publicar una versión
+
+1. Cambia el número en `VERSION` y haz commit.
+2. `git tag v$(cat VERSION) && git push --tags`
+
+GitHub Actions (`.github/workflows/publicar.yml`) compila `bht` y el tmux parcheado para cada sistema y los publica en [Releases](https://github.com/jmbustos1/blue-hour-terminal/releases) con `SHA256SUMS`.
 
 Las ideas y tareas pendientes están en [PENDIENTES.md](PENDIENTES.md).

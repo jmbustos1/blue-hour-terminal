@@ -2,11 +2,13 @@
 #                 y sus scripts en ~/.config/bht/tmux
 BIN     ?= $(HOME)/.local/bin/bht
 TMUXDIR ?= $(HOME)/.config/bht/tmux
+VERSION := $(shell cat VERSION)
+LDFLAGS := -s -w -X main.version=$(VERSION)
 
 instalar: binario tmux
 
 binario:
-	go build -o $(BIN) ./cmd/bht
+	go build -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/bht
 
 tmux:
 	install -d $(TMUXDIR)
@@ -14,6 +16,6 @@ tmux:
 	install -m 644 tmux/bht.conf $(TMUXDIR)/
 
 compilar:
-	go build -o bin/bht ./cmd/bht
+	go build -ldflags "$(LDFLAGS)" -o bin/bht ./cmd/bht
 
 .PHONY: instalar binario tmux compilar
