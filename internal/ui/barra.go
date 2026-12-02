@@ -65,7 +65,10 @@ func nuevaBarra() *barra {
 		{"⬓", "Debajo", "Alt+-", func(b *barra) {
 			tmux.Run("split-window", "-v", "-t", b.objetivo.ID, "-c", b.objetivo.Dir)
 		}, siempre},
-		{"⤢", "Ampliar", "Alt+z", func(b *barra) { tmux.Run("resize-pane", "-Z", "-t", b.objetivo.ID) }, varios},
+		{"⤢", "Ampliar", "Alt+z", func(b *barra) {
+			tmux.Run("resize-pane", "-Z", "-t", b.objetivo.ID)
+			tmux.Ordenar(b.ventana) // al restaurar, el panel lateral y la barra vuelven a su tamaño
+		}, varios},
 		{"⇱", "Sacar", "Alt+x", func(b *barra) {
 			tmux.Run("select-pane", "-t", b.objetivo.ID)
 			b.script("mosaico.sh", "sacar", b.cliente)
