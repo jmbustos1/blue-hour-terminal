@@ -1,0 +1,18 @@
+# Configuración de Ghostty para bht (https://github.com/jmbustos1/blue-hour-terminal).
+# Va en ~/.config/ghostty/config, con el tema en ~/.config/ghostty/themes/aetern.
+
+theme = aetern
+
+# La Option izquierda hace de Alt (Alt+c, Alt+n…). La derecha sigue escribiendo
+# caracteres como @ [ ] { } en teclados español y latinoamericano.
+macos-option-as-alt = left
+
+font-size = 13
+window-padding-x = 4
+window-padding-y = 2
+# sin preguntar al cerrar una ventana: tmux sigue en marcha y no se pierde nada
+confirm-close-surface = false
+
+# Para que cada ventana nueva de Ghostty entre directo en tmux, quita el # de la
+# línea de abajo. Todas las ventanas se conectan a la misma sesión "trabajo".
+# command = /bin/zsh -lic 'exec tmux new-session -A -s trabajo'

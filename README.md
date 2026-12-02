@@ -64,7 +64,13 @@ Para usar `Alt+…` directamente, el terminal tiene que mandar la tecla Option c
 | Terminal.app | Ajustes → Perfiles → Teclado → "Usar Option como tecla Meta" (aplica a las dos Option) |
 | VS Code | `"terminal.integrated.macOptionIsMeta": true` (aplica a las dos Option) |
 
-Terminal.app no muestra color de 24 bits. En él, tmux aproxima los colores del tema a la paleta de 256 colores, y se ven algo distintos. Con Ghostty o iTerm2 se ven exactos.
+Terminal.app no muestra color de 24 bits: en él los colores del tema salen aproximados (el azul marino de Aetern se ve gris). Recomendado: **Ghostty** (`brew install --cask ghostty`), que tiene color de 24 bits y permite usar solo la Option izquierda como Alt. En `extras/ghostty/` hay una configuración lista, con el tema Aetern también para los colores de los programas (prompt, `ls`, Claude Code):
+
+```bash
+mkdir -p ~/.config/ghostty/themes
+cp extras/ghostty/config ~/.config/ghostty/config
+cp extras/ghostty/themes/aetern ~/.config/ghostty/themes/aetern
+```
 
 ## Atajos
 
