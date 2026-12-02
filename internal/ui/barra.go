@@ -327,7 +327,13 @@ func (b *barra) View() string {
 				total += 2
 			}
 		}
-		if ini := (b.ancho-total)/2 - x; ini > 0 {
+		// centrados en la barra, pero sin tapar el texto de la derecha: si no
+		// cabe, los botones se corren a la izquierda lo justo
+		ini := (b.ancho-total)/2 - x
+		if max := b.ancho - wInfo - total - x; ini > max {
+			ini = max
+		}
+		if ini > 0 {
 			pon(vacio(ini), vacio(ini), vacio(ini), ini)
 		}
 	}
