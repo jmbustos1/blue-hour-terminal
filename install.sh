@@ -161,10 +161,11 @@ instalar() {
   fi
   echo
   echo "  Alt+c sesiones de Claude · Alt+g Git · Alt+n barra de comandos · Alt+t pestaña nueva"
+  echo "  Sin Alt: Ctrl+Espacio y la tecla (Ctrl+Espacio c = Alt+c)"
   echo "  Estilo de bloques:  bht estilo bloques   (volver: bht estilo clasico)"
   if [ "$sistema" = Darwin ]; then
     echo
-    aviso "En macOS los atajos Alt+… necesitan que el terminal mande Option como Alt."
+    aviso "En macOS, para usar Alt+… directamente el terminal tiene que mandar Option como Alt."
     aviso "Con teclado en español, usa solo la Option izquierda (la derecha escribe @ # [ ] { } \\ |):"
     aviso "  Ghostty: macos-option-as-alt = left   ·   iTerm2: Left Option key → Esc+"
   fi

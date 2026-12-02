@@ -393,7 +393,8 @@ var listaAtajos = []struct{ seccion, tecla, que string }{
 	{"", "Alt+g", "panel git: rama, PR y worktrees"},
 	{"", "Alt+n", "esta barra"},
 	{"", "en el panel", "↑↓ ↵ abrir · / buscar · esc volver · q cerrar"},
-	{"tmux", "Ctrl+b d", "salir sin cerrar nada"},
+	{"tmux", "Ctrl+Espacio", "luego la tecla: igual que Alt (Ctrl+Espacio c = Alt+c)"},
+	{"", "Ctrl+b d", "salir sin cerrar nada"},
 	{"", "tmux attach", "volver a tu sesión"},
 }
 

@@ -53,7 +53,9 @@ Puedes ejecutar el instalador otra vez para actualizar: lo que ya está instalad
 
 Instala las dependencias con `brew install tmux go jq gh`. El resto funciona igual que en Linux: copiar usa `pbcopy`, los avisos de escritorio usan `osascript` y los enlaces se abren con `open`.
 
-Los atajos `Alt+…` necesitan que el terminal mande la tecla Option como Alt. Con teclado en español, configura solo la Option izquierda, porque la derecha escribe `@ # [ ] { } \ |`.
+Sin configurar nada, puedes usar `Ctrl+Espacio` en vez de `Alt` (ver [Atajos](#atajos)). En macOS, `Ctrl+Espacio` está libre si en Ajustes del Sistema → Teclado → Funciones rápidas → Fuentes de entrada está desactivado "Seleccionar la fuente de entrada anterior".
+
+Para usar `Alt+…` directamente, el terminal tiene que mandar la tecla Option como Alt. Con teclado en español, configura solo la Option izquierda, porque la derecha escribe `@ # [ ] { } \ |`.
 
 | Terminal | Configuración |
 |---|---|
@@ -80,6 +82,8 @@ Terminal.app no muestra color de 24 bits. En él, tmux aproxima los colores del 
 | `Alt+s` | separar el mosaico en pestañas |
 | `Alt+w` | cerrar el panel (pregunta si hay algo en marcha) |
 | `Ctrl+b d` | salir de tmux sin cerrar nada |
+
+**Sin Alt:** `Ctrl+Espacio` y después la tecla hace lo mismo que `Alt` con esa tecla. Por ejemplo, `Ctrl+Espacio c` abre el panel de sesiones y `Ctrl+Espacio 2` va a la pestaña 2. Sirve en cualquier terminal, sin configurarlo. Para mandar `Ctrl+Espacio` al programa, púlsalo dos veces.
 
 Con el ratón:
 
