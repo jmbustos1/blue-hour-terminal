@@ -20,6 +20,7 @@ const uso = `uso: bht <orden> [pestaña]
                             "sesiones" (Alt+c, por defecto) o "git" (Alt+g)
   alternar-barra [pestaña]  abre o cierra la barra inferior (Alt+n)
   seguir   [pestaña]        trae el panel y la barra a esta pestaña (hook de tmux)
+  siguiente [cliente] [panel]  va al Claude que te necesita o que terminó (Alt+u)
   acoplar  [pestaña]        recoloca cuadrícula, panel y barra (hook de tmux)
   limpiar  [pestaña]        cierra la pestaña si solo le quedan huecos (hook de tmux)
   hueco                     panel vacío que guarda el sitio del panel o la barra
@@ -80,6 +81,24 @@ func main() {
 		}
 	case "agentes":
 		fmt.Print(estilo.Agentes())
+	case "siguiente":
+		// bht siguiente <cliente> <panel actual>: lo lanza Alt+u
+		cliente, actual := "", ""
+		if len(os.Args) > 2 {
+			cliente = os.Args[2]
+		}
+		if len(os.Args) > 3 {
+			actual = os.Args[3]
+		}
+		if a, ok := tmux.SiguienteAviso(tmux.Avisos(), actual); ok {
+			tmux.IrAlPanel(cliente, a.Panel)
+		} else {
+			args := []string{"display-message", "Ningún agente te espera"}
+			if cliente != "" {
+				args = []string{"display-message", "-c", cliente, "Ningún agente te espera"}
+			}
+			tmux.Run(args...)
+		}
 	case "seguir":
 		tmux.Seguir(ventana())
 	case "acoplar":

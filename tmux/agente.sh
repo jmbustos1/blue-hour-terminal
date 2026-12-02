@@ -1,10 +1,13 @@
 #!/bin/sh
 # Estado del agente (Claude Code) de cada panel, para pintarlo en la pestaña.
 #   agente.sh inicio|trabajando|espera|listo|fin   lo llaman los hooks de Claude Code
-#   agente.sh visto <window_id>             lo llama tmux al entrar en una pestaña
+#   agente.sh visto <window_id>             lo llama tmux al entrar en una pestaña (recalcula)
 #   agente.sh recalcular <window_id>        tras mover paneles entre pestañas
-# Guarda el estado en la opción @agente del panel y el resumen de la pestaña
-# en @agente_w (espera > listo > trabajando). barra.sh los dibuja.
+# Guarda el estado en la opción @agente del panel, cuándo cambió en @agente_t
+# (para Alt+u: primero el que lleva más rato esperando) y el resumen de la
+# pestaña en @agente_w (espera > listo > trabajando). barra.sh los dibuja.
+# "listo" (● verde) se queda hasta que le escribes a ese Claude (pasa a
+# trabajando) o hasta que se cierra; no se apaga solo por mirarlo.
 est=$1
 
 recalc() {
@@ -18,12 +21,7 @@ recalc() {
 
 case "$est" in
   recalcular) [ -n "$2" ] && recalc "$2"; exit 0 ;;
-  visto)
-    [ -n "$2" ] || exit 0
-    tmux list-panes -t "$2" -F '#{pane_id} #{@agente}' 2>/dev/null | while read -r p e; do
-      [ "$e" = listo ] && tmux set-option -p -u -t "$p" @agente
-    done
-    recalc "$2"; exit 0 ;;
+  visto) [ -n "$2" ] && recalc "$2"; exit 0 ;;
 esac
 
 # A partir de aquí: llamado por un hook de Claude Code.
@@ -67,6 +65,7 @@ esac
 # al empezar (o reanudar) una sesión, sin estado anterior
 if [ "$est" = inicio ]; then
   tmux set-option -p -u -t "$pane" @agente 2>/dev/null
+  tmux set-option -p -u -t "$pane" @agente_t 2>/dev/null
   recalc "$win"
   exit 0
 fi
@@ -85,11 +84,10 @@ mirando=no
 tmux list-clients -F '#{client_flags} #{window_id}' 2>/dev/null | grep -q "focused.* $win\$" && mirando=si
 
 case "$est" in
-  fin) tmux set-option -p -u -t "$pane" @agente 2>/dev/null ;;
-  listo)
-    if [ "$mirando" = si ]; then tmux set-option -p -u -t "$pane" @agente 2>/dev/null
-    else tmux set-option -p -t "$pane" @agente listo; fi ;;
-  *) tmux set-option -p -t "$pane" @agente "$est" ;;
+  fin) tmux set-option -p -u -t "$pane" @agente 2>/dev/null
+       tmux set-option -p -u -t "$pane" @agente_t 2>/dev/null ;;
+  *) tmux set-option -p -t "$pane" @agente "$est"
+     tmux set-option -p -t "$pane" @agente_t "$(date +%s)" ;;
 esac
 recalc "$win"
 

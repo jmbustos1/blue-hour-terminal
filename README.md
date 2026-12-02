@@ -101,6 +101,7 @@ cp extras/ghostty/themes/aetern ~/.config/ghostty/themes/aetern
 | `Alt+c` | panel de sesiones de Claude |
 | `Alt+g` | panel Git |
 | `Alt+n` | barra inferior de comandos |
+| `Alt+u` | ir al Claude que te necesita (◆) o que terminó (●); el que lleva más rato primero. Repetir recorre todos |
 | `Alt+t` | pestaña nueva en la carpeta actual |
 | `Alt+1` … `Alt+9` | ir a una pestaña |
 | `Alt+\` / `Alt+-` | nuevo panel al lado / debajo |
@@ -142,7 +143,7 @@ Los hooks de Claude Code marcan cada panel con el estado del agente. Ese estado 
 | Marca | Estado |
 |---|---|
 | ● ámbar (◆ en el estilo bloques) | te necesita (pide permiso o espera respuesta) |
-| ● verde | terminó |
+| ● verde | terminó; se queda hasta que le escribes o se cierra |
 | ◐ / ○ | trabajando |
 
 Los Claude Code que ya estaban abiertos al instalar usan los hooks cuando los reinicias.
