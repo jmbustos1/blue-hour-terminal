@@ -51,18 +51,18 @@ Puedes ejecutar el instalador otra vez para actualizar: lo que ya está instalad
 
 ### macOS
 
-En macOS los atajos `Alt+…` necesitan que el terminal mande la tecla Option como Alt. Con teclado en español, configura solo la Option izquierda, porque la derecha escribe `@ # [ ] { } \ |`.
+Instala las dependencias con `brew install tmux go jq gh`. El resto funciona igual que en Linux: copiar usa `pbcopy`, los avisos de escritorio usan `osascript` y los enlaces se abren con `open`.
 
-- **Ghostty:** `macos-option-as-alt = left`
-- **iTerm2:** Settings → Profiles → Keys → Left Option key → `Esc+`
+Los atajos `Alt+…` necesitan que el terminal mande la tecla Option como Alt. Con teclado en español, configura solo la Option izquierda, porque la derecha escribe `@ # [ ] { } \ |`.
 
-Instala las dependencias con `brew install tmux go jq gh`.
+| Terminal | Configuración |
+|---|---|
+| Ghostty | `macos-option-as-alt = left` |
+| iTerm2 | Settings → Profiles → Keys → Left Option key → `Esc+` |
+| Terminal.app | Ajustes → Perfiles → Teclado → "Usar Option como tecla Meta" (aplica a las dos Option) |
+| VS Code | `"terminal.integrated.macOptionIsMeta": true` (aplica a las dos Option) |
 
-La adaptación a macOS no está terminada. Todavía falta:
-
-- copiar al portapapeles con `pbcopy` (ahora usa `xclip`);
-- los avisos de escritorio (ahora usa `notify-send`);
-- abrir enlaces con `open`.
+Terminal.app no muestra color de 24 bits. En él, tmux aproxima los colores del tema a la paleta de 256 colores, y se ven algo distintos. Con Ghostty o iTerm2 se ven exactos.
 
 ## Atajos
 

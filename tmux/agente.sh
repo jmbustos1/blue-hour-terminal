@@ -60,11 +60,19 @@ esac
 recalc "$win"
 
 # aviso de escritorio, solo si no estás mirando la pestaña
-if [ "$mirando" = no ] && [ -z "$AGENTE_SIN_NOTIF" ] && command -v notify-send >/dev/null; then
+avisar() {   # avisar <título> [texto]
+  if command -v notify-send >/dev/null; then
+    notify-send -a 'Claude Code' -i utilities-terminal "$1" "${2:-}"
+  elif command -v osascript >/dev/null; then   # macOS
+    osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+      -e 'end run' "$1" "${2:-}" >/dev/null 2>&1
+  fi
+}
+if [ "$mirando" = no ] && [ -z "$AGENTE_SIN_NOTIF" ]; then
   donde=$(tmux display-message -p -t "$pane" '#{window_index} · #{b:pane_current_path}')
   case "$est" in
-    espera) notify-send -a 'Claude Code' -i utilities-terminal "Claude te necesita (pestaña $donde)" "${msg:-Está esperando tu respuesta}" ;;
-    listo)  notify-send -a 'Claude Code' -i utilities-terminal "Claude terminó (pestaña $donde)" ;;
+    espera) avisar "Claude te necesita (pestaña $donde)" "${msg:-Está esperando tu respuesta}" ;;
+    listo)  avisar "Claude terminó (pestaña $donde)" ;;
   esac
 fi
 exit 0

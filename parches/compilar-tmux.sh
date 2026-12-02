@@ -7,7 +7,10 @@ set -e
 DIR=$(cd "$(dirname "$0")" && pwd)
 SRC=$HOME/.local/src/tnt-tmux; D=$HOME/.local/opt/tmux-deps; OUT=$HOME/.local/opt/tmux-3.8-tnt
 mkdir -p "$SRC" && cd "$SRC"
-bajar() { [ -f "$2" ] || curl -sSfL -o "$2" "$1"; echo "$3  $2" | sha256sum -c -; }
+# sha256sum (Linux) o shasum (macOS); nproc (Linux) o sysctl (macOS)
+suma() { if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi; }
+nproc() { command nproc 2>/dev/null || sysctl -n hw.ncpu; }
+bajar() { [ -f "$2" ] || curl -sSfL -o "$2" "$1"; echo "$3  $2" | suma; }
 bajar https://github.com/libevent/libevent/releases/download/release-2.1.12-stable/libevent-2.1.12-stable.tar.gz libevent-2.1.12-stable.tar.gz 92e6de1be9ec176428fd2367677e61ceffc2ee1cb119035037a27d346b0403bb
 bajar https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz ncurses-6.5.tar.gz 136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6
 bajar https://github.com/tmux/tmux/releases/download/3.8/tmux-3.8.tar.gz tmux-3.8.tar.gz e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e
