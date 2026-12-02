@@ -22,7 +22,7 @@ FG_SEP=${C_borde:-#34425a}; ACENTO=${C_acento:-#6aa6e8}; FG_ACT=${C_texto:-#c2cc
 FG_BTN=$FG_TAB; FG_MAS=$ACENTO
 BTN_I=$BG_ACT; BTN_A=$FG_SEP                # fondo de los botones (pestaña normal / activa)
 AMBAR=${C_ambar:-#d6a75e}; VERDE=${C_verde:-#86b89a}; GRIS=${C_comentario:-#56636f}
-TITULO_PROPIO='^(claude)$'      # programas cuyo título se muestra en la pestaña
+TITULO_PROPIO='^(claude|[0-9]+[.][0-9]+[.][0-9]+)$'      # programas cuyo título se muestra en la pestaña
 
 rep() { i=0; s=''; while [ "$i" -lt "$1" ]; do s="$s$2"; i=$((i + 1)); done; printf '%s' "$s"; }
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Estado del agente (Claude Code) de cada panel, para pintarlo en la pestaña.
-#   agente.sh trabajando|espera|listo|fin   lo llaman los hooks de Claude Code
+#   agente.sh inicio|trabajando|espera|listo|fin   lo llaman los hooks de Claude Code
 #   agente.sh visto <window_id>             lo llama tmux al entrar en una pestaña
 #   agente.sh recalcular <window_id>        tras mover paneles entre pestañas
 # Guarda el estado en la opción @agente del panel y el resumen de la pestaña
@@ -26,16 +26,50 @@ case "$est" in
     recalc "$2"; exit 0 ;;
 esac
 
-# A partir de aquí: llamado por un hook de Claude Code, dentro de un panel de tmux
-[ -n "$TMUX_PANE" ] || exit 0
-pane=$TMUX_PANE
-win=$(tmux display-message -p -t "$pane" '#{window_id}' 2>/dev/null) || exit 0
-# Claude pasa por stdin un JSON con el id de la sesión: se anota en el panel
-# para que el panel lateral (bht) sepa qué sesión corre en cada pestaña
+# A partir de aquí: llamado por un hook de Claude Code.
+# Claude pasa por stdin un JSON con el id de la sesión y su carpeta.
 entrada=$(cat 2>/dev/null)
 sid=$(printf '%s' "$entrada" | jq -r '.session_id // empty' 2>/dev/null)
-if [ "$est" = fin ]; then tmux set-option -p -u -t "$pane" @claude_sesion 2>/dev/null
-elif [ -n "$sid" ]; then tmux set-option -p -t "$pane" @claude_sesion "$sid"; fi
+cwd=$(printf '%s' "$entrada" | jq -r '.cwd // empty' 2>/dev/null)
+
+# El panel donde corre este Claude. Normalmente lo dice TMUX_PANE, pero a veces
+# el hook no lo recibe: en macOS, Claude Code puede ejecutar las sesiones desde un
+# proceso en segundo plano (claude daemon) sin las variables de tmux. Entonces:
+#   1. el panel ya anotado con esta sesión (@claude_sesion), o
+#   2. el panel cuyo Claude se lanzó con este id (claude --resume <id>), o
+#   3. el único panel con Claude en la carpeta de la sesión.
+es_claude='^(claude|[0-9]+[.][0-9]+[.][0-9]+)$'
+buscar_panel() {
+  [ -n "$sid" ] || return 0
+  tmux list-panes -a -F '#{pane_id} #{@claude_sesion}' 2>/dev/null | awk -v s="$sid" '$2 == s {print $1; exit}' | grep . && return 0
+  tmux list-panes -a -F '#{pane_id} #{pane_pid} #{pane_current_command}' 2>/dev/null | while read -r id pid cmd; do
+    printf '%s\n' "$cmd" | grep -Eq "$es_claude" || continue
+    # el proceso del panel y sus hijos (normalmente Claude es hijo de la shell)
+    procs=$( { echo "$pid"; pgrep -P "$pid" 2>/dev/null; } | paste -sd, -)
+    ps -o args= -p "$procs" 2>/dev/null | grep -qF -- "$sid" && { echo "$id"; return 0; }
+  done | grep . && return 0
+  [ -n "$cwd" ] || return 0
+  c=$(tmux list-panes -a -F '#{pane_id}	#{pane_current_command}	#{pane_current_path}' 2>/dev/null \
+      | awk -F'\t' -v d="$cwd" -v re="$es_claude" '$3 == d && $2 ~ re {print $1}')
+  [ "$(printf '%s\n' "$c" | grep -c .)" = 1 ] && printf '%s\n' "$c"
+  return 0
+}
+pane=${TMUX_PANE:-$(buscar_panel)}
+[ -n "$pane" ] || exit 0
+win=$(tmux display-message -p -t "$pane" '#{window_id}' 2>/dev/null) || exit 0
+
+# el id de la sesión se anota en el panel: el panel lateral (bht) sabe así qué
+# sesión corre en cada pestaña
+case "$est" in
+  fin) tmux set-option -p -u -t "$pane" @claude_sesion 2>/dev/null ;;
+  *) [ -n "$sid" ] && tmux set-option -p -t "$pane" @claude_sesion "$sid" ;;
+esac
+# al empezar (o reanudar) una sesión, sin estado anterior
+if [ "$est" = inicio ]; then
+  tmux set-option -p -u -t "$pane" @agente 2>/dev/null
+  recalc "$win"
+  exit 0
+fi
 msg=''
 if [ "$est" = espera ]; then
   # el aviso de "lleva un rato esperando" no cuenta: ya está marcado como listo

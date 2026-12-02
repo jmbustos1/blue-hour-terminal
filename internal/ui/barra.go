@@ -33,6 +33,7 @@ type barra struct {
 	yo, ventana, cliente, sesion, home string
 	objetivo                           tmux.Panel
 	trabajo                            int
+	agentes                            int // Claude Code en marcha en todo tmux
 
 	rama, ramaDir string
 	ramaHora      time.Time
@@ -129,6 +130,12 @@ func (b *barra) contexto() {
 		b.objetivo = o
 	}
 	b.trabajo = len(tmux.Trabajo(ps))
+	b.agentes = 0
+	for _, p := range tmux.Todos() {
+		if p.Comando == "claude" {
+			b.agentes++
+		}
+	}
 	b.sesion, _ = tmux.Run("display-message", "-p", "-t", b.yo, "#{session_name}")
 	b.cliente = tmux.ClienteDe(v)
 	b.centrar = sincronizarTema(true) == "bloques"
@@ -259,7 +266,17 @@ func (b *barra) info() (string, int) {
 		t = " " + b.aviso + "  "
 		return estilo(tema.Ambar, tema.Fondo, false).Render(t), runewidth.StringWidth(t)
 	}
-	return estilo(tema.Tenue, tema.Fondo, false).Render(t), runewidth.StringWidth(t)
+	tenue := estilo(tema.Tenue, tema.Fondo, false)
+	if b.agentes == 0 {
+		return tenue.Render(t), runewidth.StringWidth(t)
+	}
+	// delante, "● 3 agentes" con el punto verde
+	cuantos := strconv.Itoa(b.agentes) + " agentes"
+	if b.agentes == 1 {
+		cuantos = "1 agente"
+	}
+	resto := " " + cuantos + "  ·" + t
+	return estilo(tema.Verde, tema.Fondo, false).Render(" ●") + tenue.Render(resto), 2 + runewidth.StringWidth(resto)
 }
 
 func (b *barra) View() string {

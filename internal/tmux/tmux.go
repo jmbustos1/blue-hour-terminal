@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -33,6 +34,15 @@ const (
 
 // Run ejecuta tmux y devuelve su salida sin el salto de línea final.
 // Si BHT_LOG apunta a un archivo, cada llamada que falla se anota ahí.
+// versionClaude: en macOS el proceso de Claude Code se llama como su versión
+// (el binario es ~/.local/share/claude/versions/2.1.334), no "claude".
+var versionClaude = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
+
+// EsClaude dice si el comando de un panel es Claude Code.
+func EsClaude(comando string) bool {
+	return comando == "claude" || versionClaude.MatchString(comando)
+}
+
 func Run(args ...string) (string, error) {
 	var stderr strings.Builder
 	cmd := exec.Command("tmux", args...)
@@ -73,7 +83,11 @@ func paneles(args ...string) []Panel {
 		if len(c) < 10 {
 			continue
 		}
-		ps = append(ps, Panel{ID: c[0], Ventana: c[1], Indice: c[2], Dir: c[3], Comando: c[4],
+		comando := c[4]
+		if EsClaude(comando) {
+			comando = "claude"
+		}
+		ps = append(ps, Panel{ID: c[0], Ventana: c[1], Indice: c[2], Dir: c[3], Comando: comando,
 			Sesion: c[5], Agente: c[6], Activo: c[7] == "1", Ultimo: c[8] == "1",
 			Lateral: c[9] == TipoLateral || c[9] == TipoHuecoLateral,
 			Barra:   c[9] == TipoBarra || c[9] == TipoHuecoBarra,

@@ -10,7 +10,6 @@ package estilo
 
 import (
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -80,7 +79,6 @@ func Aplicar() error {
 		[]string{"@bht_estilo", nombre},
 		// marca que las interfaces comparan para recargar los colores
 		[]string{"@bht_tema", c.Tema + ":" + strconv.FormatInt(time.Now().UnixNano(), 36)},
-		[]string{"status-right", statusRight(nombre)},
 	)
 	var args []string
 	for _, o := range ops {
@@ -96,17 +94,6 @@ func Aplicar() error {
 		return fmt.Errorf("config.yml: %w (se usa %s)", errTema, tema.PorDefecto)
 	}
 	return nil
-}
-
-func statusRight(estilo string) string {
-	if estilo != "bloques" {
-		return ""
-	}
-	exe, err := os.Executable()
-	if err != nil {
-		exe = "bht"
-	}
-	return "#('" + exe + "' agentes)"
 }
 
 // Opciones devuelve las opciones de tmux de un estilo con una paleta.
@@ -132,7 +119,8 @@ func Opciones(estilo string, p tema.Paleta) [][]string {
 	for _, r := range tema.Roles {
 		ops = append(ops, []string{"@bht_c_" + r, p[r]})
 	}
-	nombrePanel := "#{?#{m/r:^(claude)$,#{pane_current_command}},#{pane_title},#{b:pane_current_path}}"
+	// Claude Code: en macOS su proceso se llama como su versión (2.1.334)
+	nombrePanel := "#{?#{m/r:^(claude|[0-9]+[.][0-9]+[.][0-9]+)$,#{pane_current_command}},#{pane_title},#{b:pane_current_path}}"
 	if estilo != "bloques" {
 		// bordes finos del mismo color (sin resaltar el activo con el borde, que
 		// con 4 paneles dibuja una cruz); el activo se distingue por su título

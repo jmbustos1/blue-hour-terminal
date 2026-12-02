@@ -23,7 +23,7 @@ var eventos = []struct {
 	{"PostToolUse", "*", "trabajando"},
 	{"Notification", "", "espera"},
 	{"Stop", "", "listo"},
-	{"SessionStart", "", "fin"},
+	{"SessionStart", "", "inicio"},
 	{"SessionEnd", "", "fin"},
 }
 
