@@ -56,6 +56,7 @@ type modelo struct {
 	desde  int // primera línea visible de la lista
 	hover  int
 	movido time.Time // último movimiento del ratón sobre el panel
+	borde  bool      // ese movimiento fue en el borde (el ratón puede haber salido)
 
 	ancho, alto int
 	aviso       string
@@ -151,7 +152,7 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, tea.Batch(cmds...)
 	case hoverMsg:
-		if m.hover >= 0 && time.Since(m.movido) >= esperaHover {
+		if m.hover >= 0 && m.borde && time.Since(m.movido) >= esperaHover {
 			m.hover = -1
 		}
 	case sesionesMsg:
@@ -320,7 +321,7 @@ func (m *modelo) raton(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 	case e.Button == tea.MouseButtonWheelDown:
 		m.desplazar(3)
 	case e.Action == tea.MouseActionMotion:
-		m.hover, m.movido = enLista(), time.Now()
+		m.hover, m.movido, m.borde = enLista(), time.Now(), enBorde(e.X, e.Y, m.ancho, m.alto)
 		return m, revisarHover()
 	case e.Action == tea.MouseActionPress && e.Button == tea.MouseButtonLeft:
 		if e.Y == filaPestanas {
@@ -687,7 +688,7 @@ func (m *modelo) View() string {
 	out = append(out, m.fila(tema.Fondo, seg{strings.Repeat("─", m.ancho), tema.Borde, false}))
 	pie := " ↵ abrir  / buscar  esc volver  q cerrar"
 	if !m.enfocado {
-		pie = " Alt+c o Alt+→ para entrar"
+		pie = teclas(" Alt+c o Alt+→ para entrar")
 	}
 	if m.aviso != "" {
 		pie = " " + m.aviso

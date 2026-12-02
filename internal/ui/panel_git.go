@@ -163,7 +163,7 @@ func (m *modelo) ratonGit(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 	switch {
 	case e.Action == tea.MouseActionMotion:
-		m.hover, m.movido = i, time.Now()
+		m.hover, m.movido, m.borde = i, time.Now(), enBorde(e.X, e.Y, m.ancho, m.alto)
 		return m, revisarHover()
 	case e.Action == tea.MouseActionPress && e.Button == tea.MouseButtonLeft && i >= 0:
 		g.sel = i
@@ -401,7 +401,7 @@ func (m *modelo) vistaGit(out []string) string {
 	out = append(out, m.fila(tema.Fondo, seg{strings.Repeat("─", m.ancho), tema.Borde, false}))
 	pie := " ↵ abrir  r recargar  esc volver  q cerrar"
 	if !m.enfocado {
-		pie = " Alt+g o Alt+→ para entrar"
+		pie = teclas(" Alt+g o Alt+→ para entrar")
 	}
 	out = append(out, m.fila(tema.Fondo, seg{pie, tema.Comentario, false}))
 	return strings.Join(out, "\n")

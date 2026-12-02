@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"runtime"
 	"strings"
 	"time"
 
@@ -10,10 +11,28 @@ import (
 	"github.com/jmbustos1/blue-hour-terminal/internal/tmux"
 )
 
-// tmux no avisa cuando el ratón sale de un panel: tras cada movimiento se
-// programa una revisión, y el resaltado se apaga si el ratón lleva quieto
-// (o fuera) más de esperaHover.
+// tmux no avisa cuando el ratón sale de un panel (y no deja asociar órdenes al
+// movimiento del ratón). Tras cada movimiento se programa una revisión: si el
+// último movimiento fue en el borde del panel, el ratón probablemente salió y el
+// resaltado se apaga pasado esperaHover; si fue dentro, se queda encendido
+// aunque el ratón esté quieto.
 const esperaHover = 400 * time.Millisecond
+
+// enBorde dice si la celda x,y está en el borde de un panel de ancho×alto, por
+// donde sale el ratón.
+func enBorde(x, y, ancho, alto int) bool {
+	return x <= 1 || y <= 0 || x >= ancho-2 || y >= alto-1
+}
+
+// teclas escribe un atajo con el nombre de tecla de cada sistema: en macOS la
+// tecla Alt es Option (⌥).
+func teclas(s string) string {
+	if runtime.GOOS != "darwin" {
+		return s
+	}
+	s = strings.ReplaceAll(s, "Alt+flechas", "⌥ flechas")
+	return strings.ReplaceAll(s, "Alt+", "⌥")
+}
 
 type hoverMsg struct{}
 

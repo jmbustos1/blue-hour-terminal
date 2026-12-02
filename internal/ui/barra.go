@@ -40,6 +40,7 @@ type barra struct {
 	ancho, alto int
 	hover       int
 	movido      time.Time // último movimiento del ratón sobre la barra
+	borde       bool      // ese movimiento fue en el borde (el ratón puede haber salido)
 	zonas       []zona
 	botones     []boton
 	aviso       string
@@ -76,6 +77,9 @@ func nuevaBarra() *barra {
 		{"⊟", "Separar", "Alt+s", func(b *barra) { b.script("mosaico.sh", "separar", b.cliente) }, varios},
 		{"×", "Cerrar", "Alt+w", func(b *barra) { b.script("cerrar.sh", "panel", b.objetivo.ID, b.cliente) }, siempre},
 		{"?", "Atajos", "", func(b *barra) { b.atajos() }, siempre},
+	}
+	for i := range b.botones {
+		b.botones[i].tecla = teclas(b.botones[i].tecla)
 	}
 	return b
 }
@@ -157,7 +161,7 @@ func (b *barra) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		b.contexto()
 		return b, tick()
 	case hoverMsg:
-		if b.hover >= 0 && time.Since(b.movido) >= esperaHover {
+		if b.hover >= 0 && b.borde && time.Since(b.movido) >= esperaHover {
 			b.hover = -1
 		}
 	case tea.FocusMsg:
@@ -173,7 +177,7 @@ func (b *barra) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		i := b.botonEn(msg.X)
 		switch {
 		case msg.Action == tea.MouseActionMotion:
-			b.hover, b.movido = i, time.Now()
+			b.hover, b.movido, b.borde = i, time.Now(), enBorde(msg.X, msg.Y, b.ancho, b.alto)
 			return b, revisarHover()
 		case msg.Action == tea.MouseActionPress && msg.Button == tea.MouseButtonLeft && i >= 0:
 			bt := b.botones[i]
@@ -393,7 +397,7 @@ var listaAtajos = []struct{ seccion, tecla, que string }{
 	{"", "Alt+g", "panel git: rama, PR y worktrees"},
 	{"", "Alt+n", "esta barra"},
 	{"", "en el panel", "↑↓ ↵ abrir · / buscar · esc volver · q cerrar"},
-	{"tmux", "Ctrl+Espacio", "luego la tecla: igual que Alt (Ctrl+Espacio c = Alt+c)"},
+	{"tmux", "Ctrl+Espacio", "luego la tecla: igual que Alt+tecla"},
 	{"", "Ctrl+b d", "salir sin cerrar nada"},
 	{"", "tmux attach", "volver a tu sesión"},
 }
@@ -411,7 +415,7 @@ func (a *atajos) View() string {
 			}
 			out = append(out, " "+t.Render(l.seccion))
 		}
-		out = append(out, "   "+k.Render(runewidth.FillRight(l.tecla, 16))+d.Render(l.que))
+		out = append(out, "   "+k.Render(runewidth.FillRight(teclas(l.tecla), 16))+d.Render(teclas(l.que)))
 	}
 	out = append(out, "", " "+c.Render("esc o q para cerrar"))
 	return strings.Join(out, "\n")
