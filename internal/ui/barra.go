@@ -77,9 +77,9 @@ func nuevaBarra() *barra {
 	return b
 }
 
-// script ejecuta uno de los scripts de ~/.config/tmux del ThinkPad.
+// script ejecuta uno de los scripts de ~/.config/bht/tmux.
 func (b *barra) script(nombre string, args ...string) {
-	ruta := filepath.Join(b.home, ".config", "tmux", nombre)
+	ruta := filepath.Join(b.home, ".config", "bht", "tmux", nombre)
 	if _, err := os.Stat(ruta); err != nil {
 		b.avisar("falta " + ruta)
 		return
@@ -391,7 +391,7 @@ var listaAtajos = []struct{ seccion, tecla, que string }{
 	{"", "Alt+n", "esta barra"},
 	{"", "en el panel", "↑↓ ↵ abrir · / buscar · esc volver · q cerrar"},
 	{"tmux", "Ctrl+b d", "salir sin cerrar nada"},
-	{"", "revivir", "volver a tu sesión"},
+	{"", "tmux attach", "volver a tu sesión"},
 }
 
 func (a *atajos) View() string {
