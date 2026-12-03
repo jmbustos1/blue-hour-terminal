@@ -32,6 +32,7 @@ const uso = `uso: bht <orden> [pestaña]
   hooks instalar|quitar [carpeta...]
                       pone o quita los hooks de Claude Code de bht (estado del agente)
   sesiones            lista las sesiones encontradas, para diagnóstico
+  progreso [cliente]  los Claude en marcha y qué hace cada uno (Alt+p); --texto sin interfaz
   version             muestra la versión de bht
   limpiar-guardado <archivo>
                       quita el panel del guardado de tmux-resurrect (hook post-save-layout)
@@ -62,6 +63,17 @@ func main() {
 		err = tmux.Alternar(ventana(), true)
 	case "barra":
 		err = ui.EjecutarBarra()
+	case "progreso":
+		// bht progreso [cliente]: la vista de Alt+p; --texto la escribe una vez
+		if len(os.Args) > 2 && os.Args[2] == "--texto" {
+			ui.ProgresoTexto()
+			return
+		}
+		cliente := ""
+		if len(os.Args) > 2 {
+			cliente = os.Args[2]
+		}
+		err = ui.Progreso(cliente)
 	case "atajos":
 		err = ui.Atajos()
 	case "estilo":
