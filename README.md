@@ -122,6 +122,7 @@ Con el ratón:
 - **Botones del título de un panel:** `⤢` amplía, `⇱` saca el panel a su pestaña y `×` lo cierra.
 - **Rueda:** desplaza el historial 1 línea por paso.
 - **Selección:** al seleccionar texto, se copia al portapapeles.
+- **Enlaces:** como tmux captura el ratón, el terminal los abre con Shift: **⇧+⌘+clic** en Ghostty (macOS), **Ctrl+⇧+clic** en gnome-terminal. Funciona también en el historial y con enlaces cuyo texto no es la URL (bht pone `FORCE_HYPERLINK=1` para que Claude Code y otras herramientas los creen dentro de tmux).
 
 El botón `?` de la barra inferior muestra esta lista dentro de tmux.
 

@@ -13,7 +13,6 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 1 y 4. Después, el resto segú
 | 1 | Reanudar los Claudes tras reiniciar | cmux | Guardar qué sesión de Claude corría en cada panel junto al guardado de resurrect. Al restaurar, el panel lateral ofrece reanudar cada Claude en su panel. | Medio |
 | 2 | Pestaña "Avisos" en el panel lateral | cmux | Qué pidió cada Claude, cuándo y en qué pestaña (`Alt+u` ya está hecho). | Bajo |
 | 11 | Revisar el diff de un worktree | Orca | Desde la vista Git (`Alt+g`), ver el diff de un worktree o rama en una ventana flotante (git diff con color; delta o lazygit si están instalados). Base para comparar el trabajo de varios agentes. | Medio |
-| 3 | Enlaces clicables (OSC 8) | Ghostty, cmux | Activar `terminal-features hyperlinks` en tmux para que los enlaces de Claude Code y otras herramientas (archivos, PR, URL) se abran con `Ctrl+clic`. | Muy bajo |
 | 4 | Paleta de comandos | Ghostty | `Alt+k` abre una ventana flotante con buscador de acciones, sesiones de Claude y worktrees. | Medio |
 
 ### Otras
@@ -60,3 +59,4 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 1 y 4. Después, el resto segú
 - 2026-12-02: v0.1.0 publicada con GitHub Actions (binarios de bht y tmux parcheado para linux-amd64, linux-arm64 y darwin-arm64). `install.sh` los descarga, sin sudo; probado en Ubuntu 22.04 y 24.04 limpios (arm64 y amd64).
 - 2026-12-03: `Alt+u` va al Claude que te necesita (◆) o que terminó (●), el que lleva más rato primero; el ● verde se queda hasta que le escribes o se cierra.
 - 2026-12-03: `Alt+p` abre la pestaña Agentes del panel lateral: todos los Claude en marcha (también `claude -p`), agrupados por el programa que los lanzó o por `OTEL_RESOURCE_ATTRIBUTES` (cicd.pipeline.*, gen_ai.agent.name).
+- 2026-12-03: enlaces clicables dentro de tmux: `FORCE_HYPERLINK=1` (Claude Code no creaba enlaces OSC 8 con TERM_PROGRAM=tmux); se abren con ⇧+⌘+clic en Ghostty. El perfil work deja `tui: fullscreen` (abría enlaces con un clic normal dentro de tmux).
