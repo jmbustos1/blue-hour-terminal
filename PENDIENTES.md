@@ -59,4 +59,4 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 1 y 4. Después, el resto segú
 - 2026-12-02: arreglos: el panel lateral se recoloca al restaurar con Alt+z; una sola barra al restaurar la sesión; el hover no se apaga con el ratón quieto.
 - 2026-12-02: v0.1.0 publicada con GitHub Actions (binarios de bht y tmux parcheado para linux-amd64, linux-arm64 y darwin-arm64). `install.sh` los descarga, sin sudo; probado en Ubuntu 22.04 y 24.04 limpios (arm64 y amd64).
 - 2026-12-03: `Alt+u` va al Claude que te necesita (◆) o que terminó (●), el que lleva más rato primero; el ● verde se queda hasta que le escribes o se cierra.
-- 2026-12-03: `Alt+p` progreso de los agentes: todos los Claude en marcha (también `claude -p`), agrupados por el programa que los lanzó o por `OTEL_RESOURCE_ATTRIBUTES` (cicd.pipeline.*, gen_ai.agent.name).
+- 2026-12-03: `Alt+p` abre la pestaña Agentes del panel lateral: todos los Claude en marcha (también `claude -p`), agrupados por el programa que los lanzó o por `OTEL_RESOURCE_ATTRIBUTES` (cicd.pipeline.*, gen_ai.agent.name).

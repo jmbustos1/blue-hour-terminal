@@ -62,7 +62,7 @@ func (m *modelo) leerVista() {
 		return
 	}
 	v, _ := tmux.Run("show-options", "-pqv", "-t", m.yo, "@bht_vista")
-	if v != vistaGit {
+	if v != vistaGit && v != vistaAgentes {
 		v = vistaSesiones
 	}
 	m.vista = v
@@ -407,9 +407,9 @@ func (m *modelo) vistaGit(out []string) string {
 	return strings.Join(out, "\n")
 }
 
-// cabecera dibuja las pestañas "✳ Sesiones" y "⎇ Git" y guarda dónde está cada una.
+// cabecera dibuja las pestañas "✳ Sesiones", "⎇ Git" y "◐ Agentes" y guarda dónde está cada una.
 func (m *modelo) cabecera() string {
-	nombres := []struct{ texto, vista string }{{" ✳ Sesiones ", vistaSesiones}, {" ⎇ Git ", vistaGit}}
+	nombres := []struct{ texto, vista string }{{" ✳ Sesiones ", vistaSesiones}, {" ⎇ Git ", vistaGit}, {" ◐ Agentes ", vistaAgentes}}
 	var b strings.Builder
 	x := 0
 	m.pestanasVista = m.pestanasVista[:0]
@@ -431,6 +431,8 @@ func (m *modelo) cabecera() string {
 	derecha := ""
 	if m.vista == vistaSesiones {
 		derecha = fmt.Sprintf("%d ", len(m.items))
+	} else if m.vista == vistaAgentes {
+		derecha = fmt.Sprintf("%d ", len(m.agentes.lista()))
 	} else if m.git.info.EsRepo {
 		derecha = m.git.info.Repo + " "
 	}

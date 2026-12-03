@@ -102,7 +102,7 @@ cp extras/ghostty/themes/aetern ~/.config/ghostty/themes/aetern
 | `Alt+g` | panel Git |
 | `Alt+n` | barra inferior de comandos |
 | `Alt+u` | ir al Claude que te necesita (◆) o que terminó (●); el que lleva más rato primero. Repetir recorre todos |
-| `Alt+p` | progreso de todos los Claude en marcha, también los `claude -p` de un orquestador (ver [Progreso](#progreso-de-los-agentes-altp)) |
+| `Alt+p` | panel de agentes: qué hace cada Claude en marcha, también los `claude -p` de un orquestador (ver [Agentes](#agentes-altp)) |
 | `Alt+t` | pestaña nueva en la carpeta actual |
 | `Alt+1` … `Alt+9` | ir a una pestaña |
 | `Alt+\` / `Alt+-` | nuevo panel al lado / debajo |
@@ -149,9 +149,9 @@ Los hooks de Claude Code marcan cada panel con el estado del agente. Ese estado 
 
 Los Claude Code que ya estaban abiertos al instalar usan los hooks cuando los reinicias.
 
-## Progreso de los agentes (`Alt+p`)
+## Agentes (`Alt+p`)
 
-Una ventana que cubre el terminal con todos los Claude Code en marcha, también los que corren sin panel (`claude -p` lanzados por un script o un orquestador). Para cada uno: su estado (◆ te necesita, ● terminó, ◐ trabajando), qué hace ahora (`$ go test ./...`, `✎ minutes.go`…), cuántos pasos lleva, cuánto tiempo y, si lleva una lista de tareas (TodoWrite), una barra con su avance. `↵` o doble clic van a su panel; `Alt+p` o `Esc` cierran.
+La tercera pestaña del panel lateral (`◐ Agentes`, junto a Sesiones y Git) muestra todos los Claude Code en marcha, también los que corren sin panel (`claude -p` lanzados por un script o un orquestador). Para cada uno: su estado (◆ te necesita, ● terminó, ◐ trabajando), qué hace ahora (`$ go test ./...`, `✎ minutes.go`…), cuántos pasos lleva, cuánto tiempo y, si lleva una lista de tareas (TodoWrite), una barra con su avance. `↵` o doble clic van a su panel.
 
 No hace falta configurar nada: bht lo saca de lo que Claude Code ya produce (sus procesos, sus transcripciones en `~/.claude*/projects` y los hooks de bht). Los agentes se agrupan por el programa que los lanzó (por ejemplo `audito.sh ejecutar --solo NOVA-1526`); los abiertos a mano quedan en "En tmux".
 

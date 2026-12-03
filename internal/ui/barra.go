@@ -420,7 +420,7 @@ var listaAtajos = []struct{ seccion, tecla, que string }{
 	{"", "Alt+g", "panel git: rama, PR y worktrees"},
 	{"", "Alt+n", "esta barra"},
 	{"", "Alt+u", "ir al Claude que te necesita o que terminó"},
-	{"", "Alt+p", "progreso de todos los Claude en marcha"},
+	{"", "Alt+p", "panel de agentes: qué hace cada Claude"},
 	{"", "en el panel", "↑↓ ↵ abrir · / buscar · esc volver · q cerrar"},
 	{"tmux", "Ctrl+Espacio", "luego la tecla: igual que Alt+tecla"},
 	{"", "Ctrl+b d", "salir sin cerrar nada"},

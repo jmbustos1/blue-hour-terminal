@@ -17,7 +17,7 @@ import (
 const uso = `uso: bht <orden> [pestaña]
 
   alternar [pestaña] [vista] abre, entra o cierra el panel lateral en la vista
-                            "sesiones" (Alt+c, por defecto) o "git" (Alt+g)
+                            "sesiones" (Alt+c, por defecto), "git" (Alt+g) o "agentes" (Alt+p)
   alternar-barra [pestaña]  abre o cierra la barra inferior (Alt+n)
   seguir   [pestaña]        trae el panel y la barra a esta pestaña (hook de tmux)
   siguiente [cliente] [panel]  va al Claude que te necesita o que terminó (Alt+u)
@@ -32,7 +32,7 @@ const uso = `uso: bht <orden> [pestaña]
   hooks instalar|quitar [carpeta...]
                       pone o quita los hooks de Claude Code de bht (estado del agente)
   sesiones            lista las sesiones encontradas, para diagnóstico
-  progreso [cliente]  los Claude en marcha y qué hace cada uno (Alt+p); --texto sin interfaz
+  progreso            los Claude en marcha y qué hace cada uno (lo de Alt+p, en texto)
   version             muestra la versión de bht
   limpiar-guardado <archivo>
                       quita el panel del guardado de tmux-resurrect (hook post-save-layout)
@@ -64,16 +64,8 @@ func main() {
 	case "barra":
 		err = ui.EjecutarBarra()
 	case "progreso":
-		// bht progreso [cliente]: la vista de Alt+p; --texto la escribe una vez
-		if len(os.Args) > 2 && os.Args[2] == "--texto" {
-			ui.ProgresoTexto()
-			return
-		}
-		cliente := ""
-		if len(os.Args) > 2 {
-			cliente = os.Args[2]
-		}
-		err = ui.Progreso(cliente)
+		// la lista de la vista Agentes (Alt+p), escrita una vez: diagnóstico
+		ui.ProgresoTexto()
 	case "atajos":
 		err = ui.Atajos()
 	case "estilo":

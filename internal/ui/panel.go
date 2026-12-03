@@ -64,6 +64,7 @@ type modelo struct {
 
 	vista         string // "sesiones" o "git"
 	git           estadoGit
+	agentes       estadoAgentes
 	todos         []tmux.Panel // todos los paneles del servidor (último refresco)
 	pestanasVista []zonaVista
 
@@ -146,7 +147,7 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		m.filtrar()
 		m.leerVista()
-		cmds := []tea.Cmd{tick(), m.actualizarGit(false)}
+		cmds := []tea.Cmd{tick(), m.actualizarGit(false), m.actualizarAgentes()}
 		if m.ticks%3 == 0 && !m.leyendo {
 			cmds = append(cmds, m.leer())
 		}
@@ -158,12 +159,14 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case sesionesMsg:
 		m.sesiones, m.leyendo, m.cargado = msg, false, true
 		m.filtrar()
+	case agentesMsg:
+		m.recibirAgentes(msg)
 	case gitMsg, prMsg:
 		return m, m.recibirGit(msg)
 	case tea.FocusMsg:
 		m.enfocado = true
-		m.leerVista() // Alt+c / Alt+g cambian la vista y dan el foco
-		return m, m.actualizarGit(false)
+		m.leerVista() // Alt+c / Alt+g / Alt+p cambian la vista y dan el foco
+		return m, tea.Batch(m.actualizarGit(false), m.actualizarAgentes())
 	case tea.BlurMsg:
 		m.enfocado, m.hover = false, -1
 	case tea.KeyMsg:
@@ -177,6 +180,9 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *modelo) tecla(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.vista == vistaGit {
 		return m.teclaGit(k)
+	}
+	if m.vista == vistaAgentes {
+		return m.teclaAgentes(k)
 	}
 	if m.buscando {
 		switch k.Type {
@@ -300,12 +306,15 @@ func (m *modelo) raton(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if v := m.vistaEn(e.X); v != "" && v != m.vista {
 			m.ponerVista(v)
 			m.hover = -1
-			return m, m.actualizarGit(false)
+			return m, tea.Batch(m.actualizarGit(false), m.actualizarAgentes())
 		}
 		return m, nil
 	}
 	if m.vista == vistaGit {
 		return m.ratonGit(e)
+	}
+	if m.vista == vistaAgentes {
+		return m.ratonAgentes(e)
 	}
 	mapa := m.mapaLista()
 	enLista := func() int {
@@ -640,6 +649,9 @@ func (m *modelo) View() string {
 	out := []string{m.cabecera()}
 	if m.vista == vistaGit {
 		return m.vistaGit(out)
+	}
+	if m.vista == vistaAgentes {
+		return m.vistaAgentesCuerpo(out)
 	}
 	out = append(out, m.fila(tema.Fondo))
 
