@@ -3,6 +3,7 @@ package progreso
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -143,6 +144,11 @@ func (m *Monitor) Leer(paneles []Panel) []Grupo {
 				mejor, mejorT = s, t.Ultima
 			}
 		}
+		if mejor == "" {
+			// sin actividad reciente: la transcripción más reciente de la
+			// carpeta del proyecto (Claude la nombra como la ruta, con "-")
+			mejor = m.masReciente(x.env["CLAUDE_CONFIG_DIR"], x.cwd, usadas)
+		}
 		if mejor != "" {
 			usadas[mejor] = true
 			porSesion[mejor] = x
@@ -214,6 +220,32 @@ func (m *Monitor) Leer(paneles []Panel) []Grupo {
 		agentes = append(agentes, a)
 	}
 	return agrupar(agentes)
+}
+
+var noAlfanumerico = regexp.MustCompile(`[^A-Za-z0-9-]`)
+
+// CarpetaProyecto: el nombre que Claude Code da a la carpeta de un proyecto
+// (/Users/x/repo → -Users-x-repo).
+func CarpetaProyecto(cwd string) string { return noAlfanumerico.ReplaceAllString(cwd, "-") }
+
+// masReciente: la sesión más reciente de un proyecto en un perfil, sin contar
+// las ya asignadas a otro proceso.
+func (m *Monitor) masReciente(perfil, cwd string, usadas map[string]bool) string {
+	if cwd == "" {
+		return ""
+	}
+	if perfil == "" {
+		perfil = filepath.Join(m.Home, ".claude")
+	}
+	archivos, _ := filepath.Glob(filepath.Join(perfil, "projects", CarpetaProyecto(cwd), "*.jsonl"))
+	mejor, mejorT := "", time.Time{}
+	for _, a := range archivos {
+		s := strings.TrimSuffix(filepath.Base(a), ".jsonl")
+		if st, err := os.Stat(a); err == nil && !usadas[s] && st.ModTime().After(mejorT) {
+			mejor, mejorT = s, st.ModTime()
+		}
+	}
+	return mejor
 }
 
 // buscar la transcripción de una sesión que no cambió en los últimos minutos.

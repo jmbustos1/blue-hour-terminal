@@ -197,8 +197,14 @@ func interactiva(p Proceso) bool {
 	if !shells[strings.TrimPrefix(p.Nombre, "-")] {
 		return false
 	}
-	for _, a := range strings.Fields(p.Args)[1:] {
-		if !strings.HasPrefix(a, "-") {
+	f := strings.Fields(p.Args)
+	for i := 1; i < len(f); i++ {
+		switch f[i] {
+		case "--init-file", "--rcfile", "-o", "-O", "+O", "+o":
+			i++ // la opción lleva un valor (VS Code: --init-file shellIntegration-bash.sh)
+			continue
+		}
+		if !strings.HasPrefix(f[i], "-") {
 			return false // hay un script o argumentos: no es interactiva
 		}
 	}

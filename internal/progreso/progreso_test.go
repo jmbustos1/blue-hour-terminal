@@ -70,6 +70,16 @@ func TestOrquestador(t *testing.T) {
 	if pid, tit := Orquestador(ps, 72); pid != 70 || tit != "orquesta.py --n 3" {
 		t.Errorf("python: %d %q", pid, tit)
 	}
+	// terminal de VS Code: bash --init-file …/shellIntegration-bash.sh es interactiva
+	ps[80] = Proceso{PID: 80, PPID: 1, Nombre: "code", Args: "/usr/share/code/code"}
+	ps[81] = Proceso{PID: 81, PPID: 80, Nombre: "bash", Args: "/bin/bash --init-file /usr/share/code/shellIntegration-bash.sh"}
+	ps[82] = Proceso{PID: 82, PPID: 81, Nombre: "claude", Args: "claude --resume"}
+	if pid, tit := Orquestador(ps, 82); pid != 0 {
+		t.Errorf("VS Code: %d %q, quería 0", pid, tit)
+	}
+	if c := CarpetaProyecto("/Users/x/Documents/forest/auditoria"); c != "-Users-x-Documents-forest-auditoria" {
+		t.Errorf("CarpetaProyecto = %q", c)
+	}
 }
 
 func TestEtiquetas(t *testing.T) {
