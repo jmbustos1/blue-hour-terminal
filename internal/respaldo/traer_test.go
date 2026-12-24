@@ -3,6 +3,8 @@ package respaldo
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -55,16 +57,38 @@ func TestBuscar(t *testing.T) {
 
 func TestNombre(t *testing.T) {
 	hoy := time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC)
+	usados := map[string]bool{"repetida-2026-12-24": true, "tres-2026-12-24": true, "tres-2026-12-24-2": true}
 	casos := []struct{ titulo, quiero string }{
 		{"rda", "rda-2026-12-24"},
 		{"Conexión con ThinkPad", "conexión-con-thinkpad-2026-12-24"},
 		{"  ¿qué/pasa?  ", "qué-pasa-2026-12-24"},
 		{"", "sesion-8b20a372-2026-12-24"},
+		// ya venía de otra traída: no acumula fechas ni contadores
+		{"rda-2026-12-20", "rda-2026-12-24"},
+		{"rda-2026-12-20-2", "rda-2026-12-24"},
+		{"rda-2026-11-01-2026-12-20", "rda-2026-12-24"},
+		{"v2-2026", "v2-2026-2026-12-24"}, // un número suelto no es una fecha
+		// ya hay una con ese nombre en este equipo
+		{"repetida", "repetida-2026-12-24-2"},
+		{"repetida-2026-12-24", "repetida-2026-12-24-2"},
+		{"tres", "tres-2026-12-24-3"},
 	}
 	for _, c := range casos {
-		if sale := Nombre(Entrada{Sesion: "8b20a372-0000", Titulo: c.titulo}, hoy); sale != c.quiero {
+		if sale := Nombre(Entrada{Sesion: "8b20a372-0000", Titulo: c.titulo}, hoy, usados); sale != c.quiero {
 			t.Errorf("Nombre(%q) = %q, quiero %q", c.titulo, sale, c.quiero)
 		}
+	}
+}
+
+func TestNombresLocales(t *testing.T) {
+	_, ps := perfilesDePrueba(t) // s1 se llama "login"; s2 no tiene nombre
+	proy := filepath.Join(ps[0].Dir, "projects", "-home-x-repo")
+	f, _ := os.OpenFile(filepath.Join(proy, s1+".jsonl"), os.O_APPEND|os.O_WRONLY, 0)
+	f.WriteString(`{"type":"custom-title","customTitle":"login-2026-12-24","sessionId":"` + s1 + `"}`) // renombrada; sin salto final
+	f.Close()
+	sale := NombresLocales(ps[0].Dir)
+	if len(sale) != 1 || !sale["login-2026-12-24"] {
+		t.Errorf("NombresLocales: %v", sale)
 	}
 }
 

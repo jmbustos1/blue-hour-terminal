@@ -1,6 +1,8 @@
 package respaldo
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -125,15 +127,67 @@ func Buscar(es []Entrada, consulta string) (Entrada, error) {
 	return Entrada{}, fmt.Errorf("%q coincide con %d sesiones; usa el id:%s", consulta, len(hay), lista)
 }
 
-var noNombre = regexp.MustCompile(`[^\p{L}\p{N}._-]+`)
+var (
+	noNombre = regexp.MustCompile(`[^\p{L}\p{N}._-]+`)
+	// la fecha (y el contador) que puso una traída anterior
+	yaTraida = regexp.MustCompile(`(-\d{4}-\d{2}-\d{2}(-\d+)?)+$`)
+)
 
 // Nombre es el de la sesión nueva: el de la original y la fecha de la traída.
-func Nombre(e Entrada, hoy time.Time) string {
+// Una sesión que ya venía de otra traída (rda-2026-12-20) no acumula fechas:
+// queda rda-<hoy>. Si en este equipo ya hay una sesión con ese nombre (usados),
+// se le añade un contador: rda-<hoy>-2.
+func Nombre(e Entrada, hoy time.Time, usados map[string]bool) string {
 	base := strings.Trim(noNombre.ReplaceAllString(strings.ToLower(e.Titulo), "-"), "-")
+	base = strings.TrimRight(yaTraida.ReplaceAllString(base, ""), "-")
 	if base == "" {
 		base = "sesion-" + e.Sesion[:min(8, len(e.Sesion))]
 	}
-	return cortarNombre(base, 60) + "-" + hoy.Format("2006-01-02")
+	nombre := cortarNombre(base, 60) + "-" + hoy.Format("2006-01-02")
+	if !usados[nombre] {
+		return nombre
+	}
+	for n := 2; ; n++ {
+		if otro := fmt.Sprintf("%s-%d", nombre, n); !usados[otro] {
+			return otro
+		}
+	}
+}
+
+var marcaTitulo = []byte(`"type":"custom-title"`)
+
+// NombresLocales lee los nombres de las sesiones de un perfil de Claude Code
+// (el último título que se le puso a cada una).
+func NombresLocales(dirPerfil string) map[string]bool {
+	usados := map[string]bool{}
+	rutas, _ := filepath.Glob(filepath.Join(dirPerfil, "projects", "*", "*.jsonl"))
+	for _, r := range rutas {
+		f, err := os.Open(r)
+		if err != nil {
+			continue
+		}
+		titulo := ""
+		lector := bufio.NewReaderSize(f, 1<<20)
+		for {
+			l, err := lector.ReadBytes('\n')
+			if bytes.Contains(l, marcaTitulo) {
+				var d struct {
+					CustomTitle string `json:"customTitle"`
+				}
+				if json.Unmarshal(l, &d) == nil && d.CustomTitle != "" {
+					titulo = d.CustomTitle
+				}
+			}
+			if err != nil {
+				break
+			}
+		}
+		f.Close()
+		if titulo != "" {
+			usados[titulo] = true
+		}
+	}
+	return usados
 }
 
 func cortarNombre(s string, n int) string {
@@ -304,7 +358,7 @@ func Traer(equipo, consulta string) (Traida, error) {
 		return t, err
 	}
 	base := filepath.Join(dirNube(), equipo, e.Perfil, e.Sesion)
-	t = Traida{Entrada: e, Conversacion: base + ".jsonl", Ficha: base + ".ficha.json", Nombre: Nombre(e, time.Now())}
+	t = Traida{Entrada: e, Conversacion: base + ".jsonl", Ficha: base + ".ficha.json"}
 	if err := bajar(c, e.Clave, t.Conversacion); err != nil {
 		return t, fmt.Errorf("no se pudo descargar la sesión: %w", err)
 	}
@@ -313,8 +367,10 @@ func Traer(equipo, consulta string) (Traida, error) {
 		return t, err
 	}
 	home, _ := os.UserHomeDir()
+	perfil := filepath.Join(home, ".claude")
 	if p := filepath.Join(home, "."+e.Perfil); e.Perfil != "claude" && esDir(p) {
-		t.Perfil = p
+		t.Perfil, perfil = p, p
 	}
+	t.Nombre = Nombre(e, time.Now(), NombresLocales(perfil))
 	return t, nil
 }
