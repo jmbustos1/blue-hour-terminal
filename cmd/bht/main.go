@@ -5,10 +5,10 @@ package main
 import (
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/jmbustos1/blue-hour-terminal/internal/claude"
 	"github.com/jmbustos1/blue-hour-terminal/internal/estilo"
+	"github.com/jmbustos1/blue-hour-terminal/internal/guardado"
 	"github.com/jmbustos1/blue-hour-terminal/internal/tema"
 	"github.com/jmbustos1/blue-hour-terminal/internal/tmux"
 	"github.com/jmbustos1/blue-hour-terminal/internal/ui"
@@ -35,7 +35,10 @@ const uso = `uso: bht <orden> [pestaña]
   progreso            los Claude en marcha y qué hace cada uno (lo de Alt+p, en texto)
   version             muestra la versión de bht
   limpiar-guardado <archivo>
-                      quita el panel del guardado de tmux-resurrect (hook post-save-layout)
+                      quita el panel del guardado de tmux-resurrect y anota qué Claude
+                      había en cada panel (hook post-save-layout)
+  reanudar [archivo]  relanza esos Claude en los paneles recién restaurados
+                      (hook post-restore-all)
 `
 
 // version la pone el compilador: go build -ldflags "-X main.version=0.1.0"
@@ -124,6 +127,8 @@ func main() {
 			os.Exit(2)
 		}
 		err = limpiarGuardado(os.Args[2])
+	case "reanudar":
+		err = reanudar()
 	default:
 		fmt.Fprint(os.Stderr, uso)
 		os.Exit(2)
@@ -142,23 +147,32 @@ func ventana() string {
 	return v
 }
 
-// limpiarGuardado borra del archivo de tmux-resurrect las líneas del panel
-// lateral, de la barra y de sus huecos (título "bht"), para que al restaurar no
-// aparezcan como shells vacíos.
+// limpiarGuardado ajusta el archivo de tmux-resurrect recién guardado: quita
+// las líneas del panel lateral, de la barra y de sus huecos (título "bht"),
+// para que al restaurar no aparezcan como shells vacíos, y anota en cada panel
+// de Claude Code la orden que lo reanuda (la usa "bht reanudar").
 func limpiarGuardado(ruta string) error {
 	b, err := os.ReadFile(ruta)
 	if err != nil {
 		return err
 	}
-	var quedan []string
-	for _, l := range strings.Split(string(b), "\n") {
-		c := strings.Split(l, "\t")
-		if len(c) > 6 && c[0] == "pane" && c[6] == "bht" {
-			continue
-		}
-		quedan = append(quedan, l)
+	home, _ := os.UserHomeDir()
+	return os.WriteFile(ruta, []byte(guardado.Limpiar(string(b), guardado.NuevoBuscador(home).Orden)), 0o644)
+}
+
+// reanudar relanza los Claude Code de los paneles recién restaurados por
+// tmux-resurrect (hook post-restore-all).
+func reanudar() error {
+	home, _ := os.UserHomeDir()
+	archivo := guardado.UltimoGuardado(home)
+	if len(os.Args) > 2 {
+		archivo = os.Args[2]
 	}
-	return os.WriteFile(ruta, []byte(strings.Join(quedan, "\n")), 0o644)
+	n, err := guardado.Reanudar(archivo)
+	if err == nil && n > 0 {
+		tmux.Run("display-message", fmt.Sprintf("bht: %d Claude reanudados", n))
+	}
+	return err
 }
 
 // hooks instala o quita los hooks de Claude Code de bht en cada perfil

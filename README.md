@@ -243,7 +243,15 @@ El tema no cambia los colores que imprimen los programas, como el prompt, `ls` o
 
 ## Guardado de sesiones
 
-tmux-resurrect y tmux-continuum guardan las pestañas y paneles cada 15 minutos. También los restauran al abrir tmux. Los paneles de `bht` no se guardan: los abres otra vez con su atajo.
+tmux-resurrect y tmux-continuum guardan las pestañas y paneles cada 15 minutos, y los restauran al abrir tmux. Para guardar en el momento, por ejemplo antes de apagar: `Ctrl+b` y luego `Ctrl+s`.
+
+Qué vuelve después de apagar el equipo:
+
+- **Pestañas y paneles**, cada uno en su carpeta y con su texto, incluido el historial hacia arriba.
+- **Los Claude Code:** cada uno se reanuda solo en su panel, con su conversación y su perfil (`claude --resume <sesión>`). El texto del panel lo vuelve a pintar Claude. Si `bht` no sabe qué conversación tenía un panel, abre el selector de conversaciones de ese perfil. Reanudar no gasta nada hasta que escribes.
+- **Los demás programas no vuelven** (un servidor, un `tail -f`): el panel queda en la shell. Para que resurrect relance alguno, añade `@resurrect-processes` en tu `~/.tmux.conf`.
+
+Los paneles de `bht` no se guardan: los abres otra vez con su atajo.
 
 ## tmux parcheado
 

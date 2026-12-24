@@ -4,13 +4,12 @@ Ideas sacadas de cmux, Rex y Ghostty, y tareas abiertas del proyecto.
 
 ## Funcionalidades propuestas
 
-Orden sugerido (2026-12-03): **11 → 2**, luego 1 y 4. Después, el resto según interés.
+Orden sugerido (2026-12-03): **11 → 2**, luego 4. Después, el resto según interés.
 
 ### Prioritarias
 
 | # | Idea | Origen | Qué hace | Esfuerzo |
 |---|---|---|---|---|
-| 1 | Reanudar los Claudes tras reiniciar | cmux | Guardar qué sesión de Claude corría en cada panel junto al guardado de resurrect. Al restaurar, el panel lateral ofrece reanudar cada Claude en su panel. | Medio |
 | 2 | Pestaña "Avisos" en el panel lateral | cmux | Qué pidió cada Claude, cuándo y en qué pestaña (`Alt+u` ya está hecho). | Bajo |
 | 11 | Revisar el diff de un worktree | Orca | Desde la vista Git (`Alt+g`), ver el diff de un worktree o rama en una ventana flotante (git diff con color; delta o lazygit si están instalados). Base para comparar el trabajo de varios agentes. | Medio |
 | 4 | Paleta de comandos | Ghostty | `Alt+k` abre una ventana flotante con buscador de acciones, sesiones de Claude y worktrees. | Medio |
@@ -38,6 +37,8 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 1 y 4. Después, el resto segú
 
 ## Otras tareas
 
+- `⌘C` estando arriba en el historial no baja al prompt (lo procesa Ghostty y no llega a tmux). Pendiente probar `keybind = performable:super+c=copy_to_clipboard` con `cat -v` para ver qué secuencia llega.
+- WSL: activar enlaces con `WT_SESSION` y avisos con `powershell.exe`; probar Alt+flechas en Windows Terminal.
 - Borrar la carpeta vieja `tokyo-night-terminal` y el alias `~/.local/bin/tnt` cuando `bht` lleve un tiempo sin problemas.
 - Revisar el guardado automático de tmux-continuum (en un momento pareció detenido).
 - Documentar `bht` y los estilos en Notion cuando esté confirmado.
@@ -60,3 +61,4 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 1 y 4. Después, el resto segú
 - 2026-12-03: `Alt+u` va al Claude que te necesita (◆) o que terminó (●), el que lleva más rato primero; el ● verde se queda hasta que le escribes o se cierra.
 - 2026-12-03: `Alt+p` abre la pestaña Agentes del panel lateral: todos los Claude en marcha (también `claude -p`), agrupados por el programa que los lanzó o por `OTEL_RESOURCE_ATTRIBUTES` (cicd.pipeline.*, gen_ai.agent.name).
 - 2026-12-03: enlaces clicables dentro de tmux: `FORCE_HYPERLINK=1` (Claude Code no creaba enlaces OSC 8 con TERM_PROGRAM=tmux); se abren con ⇧+⌘+clic en Ghostty. El perfil work deja `tui: fullscreen` (abría enlaces con un clic normal dentro de tmux).
+- 2026-12-23: los Claude se reanudan solos tras reiniciar: al guardar, `bht limpiar-guardado` anota en cada panel su conversación y su perfil; al restaurar, `bht reanudar` la relanza en ese panel. Probado en un tmux aparte con un claude de mentira; y confirmado con un reinicio real del ThinkPad (4 Claude reanudados). En los paneles con conversación conocida se borra el texto restaurado, porque Claude la pinta otra vez.
