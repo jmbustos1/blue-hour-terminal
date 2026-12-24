@@ -83,24 +83,60 @@ func NuevoBuscador(home string) *Buscador { return &Buscador{Home: home} }
 // Orden mira el panel en tmux y devuelve la orden para reanudar su Claude, o
 // "" si en el panel no hay ninguno.
 func (b *Buscador) Orden(sesion, ventana, indice string) string {
-	out, err := tmux.Run("display-message", "-p", "-t", sesion+":"+ventana+"."+indice,
+	perfil, anotada, args, dir, titulo, ok := b.panel(sesion + ":" + ventana + "." + indice)
+	if !ok {
+		return ""
+	}
+	return b.orden(perfil, anotada, args, dir, titulo)
+}
+
+// Sesion dice qué conversación tiene el Claude de un panel (un objetivo de
+// tmux, como %3): la carpeta de su perfil y el archivo de la conversación.
+// ruta es "" si en el panel no hay un Claude o no se sabe cuál es su sesión.
+func (b *Buscador) Sesion(objetivo string) (perfil, ruta string) {
+	perfil, anotada, args, dir, titulo, ok := b.panel(objetivo)
+	if !ok {
+		return "", ""
+	}
+	if perfil == "" {
+		perfil = filepath.Join(b.Home, ".claude")
+	}
+	_, ruta = resolver(filepath.Join(perfil, "projects"), anotada, args, dir, titulo)
+	return perfil, ruta
+}
+
+// panel mira un panel en tmux: el perfil de su Claude (CLAUDE_CONFIG_DIR, ""
+// si es el de por defecto), la sesión que anotó el hook, la orden del proceso,
+// su carpeta y su título. ok es false si en el panel no hay un Claude.
+func (b *Buscador) panel(objetivo string) (perfil, anotada, args, dir, titulo string, ok bool) {
+	out, err := tmux.Run("display-message", "-p", "-t", objetivo,
 		"#{pane_pid}\t#{@claude_sesion}\t#{pane_current_path}\t#{pane_title}")
 	if err != nil {
-		return ""
+		return
 	}
 	c := strings.SplitN(out, "\t", 4)
 	if len(c) < 4 {
-		return ""
+		return
 	}
 	if b.procesos == nil {
 		b.procesos = progreso.Procesos()
 	}
-	p, ok := claudeBajo(b.procesos, atoi(c[0]))
-	if !ok {
-		return ""
+	p, hay := claudeBajo(b.procesos, atoi(c[0]))
+	if !hay {
+		return
 	}
-	perfil := progreso.Entorno(p.PID)["CLAUDE_CONFIG_DIR"]
-	return b.orden(perfil, c[1], p.Args, c[2], c[3])
+	return progreso.Entorno(p.PID)["CLAUDE_CONFIG_DIR"], c[1], p.Args, c[2], c[3], true
+}
+
+// resolver busca la conversación de un Claude: la que anotó el hook, la de su
+// orden (--resume) o, si no, la del proyecto cuyo título es el del panel.
+func resolver(proyectos, anotada, args, dir, titulo string) (sesion, ruta string) {
+	for _, s := range []string{anotada, progreso.SesionDeArgs(args)} {
+		if r := transcripcion(proyectos, s); r != "" {
+			return s, r
+		}
+	}
+	return porTitulo(proyectos, dir, titulo)
 }
 
 // orden arma la orden con lo que se sabe del panel: el perfil del proceso, la
@@ -110,17 +146,7 @@ func (b *Buscador) orden(perfil, anotada, args, dir, titulo string) string {
 	if carpeta == "" {
 		carpeta = filepath.Join(b.Home, ".claude")
 	}
-	proyectos := filepath.Join(carpeta, "projects")
-	sesion, ruta := "", ""
-	for _, s := range []string{anotada, progreso.SesionDeArgs(args)} {
-		if r := transcripcion(proyectos, s); r != "" {
-			sesion, ruta = s, r
-			break
-		}
-	}
-	if sesion == "" {
-		sesion, ruta = porTitulo(proyectos, dir, titulo)
-	}
+	sesion, ruta := resolver(filepath.Join(carpeta, "projects"), anotada, args, dir, titulo)
 	o := "claude --resume"
 	if sesion != "" {
 		o += " " + sesion

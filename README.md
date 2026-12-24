@@ -103,6 +103,7 @@ cp extras/ghostty/themes/aetern ~/.config/ghostty/themes/aetern
 | `Alt+n` | barra inferior de comandos |
 | `Alt+u` | ir al Claude que te necesita (◆) o que terminó (●); el que lleva más rato primero. Repetir recorre todos |
 | `Alt+p` | panel de agentes: qué hace cada Claude en marcha, también los `claude -p` de un orquestador (ver [Agentes](#agentes-altp)) |
+| `Alt+r` | respaldar en S3 la sesión del Claude de este panel; con Mayús (`Alt+R`), las de todos los perfiles (ver [Respaldo en S3](#respaldo-en-s3-altr)). Avisa al terminar |
 | `Alt+t` | pestaña nueva en la carpeta actual |
 | `Alt+1` … `Alt+9` | ir a una pestaña |
 | `Alt+\` / `Alt+-` | nuevo panel al lado / debajo |
@@ -253,6 +254,26 @@ Qué vuelve después de apagar el equipo:
 
 Los paneles de `bht` no se guardan: los abres otra vez con su atajo.
 
+## Respaldo en S3 (`Alt+r`)
+
+Opcional y apagado mientras no lo configures. Hay dos formas:
+
+- **`Alt+r` o `bht respaldar`:** la sesión del Claude del panel donde estás, con sus subagentes, sus salidas de herramientas, la memoria de su proyecto y sus copias para deshacer ediciones.
+- **`Alt+R` o `bht respaldar todo`:** las sesiones de todos los perfiles de este equipo, también las que no tienen un panel abierto (las de un pipeline, por ejemplo), y el historial de prompts. Solo sube lo que cambió desde la vez anterior.
+
+Necesita el programa `aws` (AWS CLI) y un bucket. `infra/terraform/` crea el bucket (privado, cifrado, con versiones que caducan) y un usuario limitado por equipo. Después, en `~/.config/bht/config.yml`:
+
+```yaml
+respaldo:
+  bucket: <bucket de S3>
+  equipo: thinkpad          # carpeta de este equipo dentro del bucket
+  perfil_aws: bht-sesiones  # perfil de ~/.aws; sin él se usa el de por defecto
+```
+
+Cada equipo escribe en su carpeta, `<equipo>/<perfil>/…`, y deja en `<equipo>/indice.jsonl` una línea por sesión: título, proyecto, carpeta de origen, rama, fechas, tamaño, número de subagentes y cómo se lanzó (`cli`: en el terminal; `sdk-cli`: sin interfaz, por ejemplo desde un pipeline con `claude -p`). El índice sirve para ver desde otro equipo qué hay sin descargarlo. Describe lo que está en el bucket: `Alt+r` actualiza solo la línea de la sesión que subió.
+
+Las conversaciones pueden contener código y credenciales: usa un bucket privado.
+
 ## tmux parcheado
 
 En el estilo bloques, el tmux de serie empieza la franja de título de cada panel 2 celdas a la derecha del borde, y queda una muesca oscura. `parches/tmux-3.8-titulo-de-panel.patch` corrige eso.
@@ -269,6 +290,8 @@ El instalador pone este tmux en `~/.local/opt/tmux-3.8-tnt` (sin tocar el tmux d
 | `bht estilo [clasico\|bloques]` | cambia el estilo |
 | `bht hooks instalar\|quitar` | pone o quita los hooks de Claude Code |
 | `bht sesiones` | lista las sesiones encontradas (diagnóstico) |
+| `bht respaldar [panel]` | sube al bucket de S3 configurado la sesión del Claude de ese panel (por defecto, el actual) |
+| `bht respaldar todo` | sube las sesiones de todos los perfiles |
 
 Las demás órdenes (`alternar`, `seguir`, `acoplar`, `limpiar`…) las llaman los atajos y los hooks de tmux.
 

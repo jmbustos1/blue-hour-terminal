@@ -4,11 +4,14 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
+	"strings"
 
 	"github.com/jmbustos1/blue-hour-terminal/internal/claude"
 	"github.com/jmbustos1/blue-hour-terminal/internal/estilo"
 	"github.com/jmbustos1/blue-hour-terminal/internal/guardado"
+	"github.com/jmbustos1/blue-hour-terminal/internal/respaldo"
 	"github.com/jmbustos1/blue-hour-terminal/internal/tema"
 	"github.com/jmbustos1/blue-hour-terminal/internal/tmux"
 	"github.com/jmbustos1/blue-hour-terminal/internal/ui"
@@ -40,6 +43,9 @@ const uso = `uso: bht <orden> [pestaña]
   colores-terminal [tty] [quitar]
                       en gnome-terminal (VTE), pone el texto y el fondo del tema como
                       colores por defecto del terminal, o los quita (hooks de tmux)
+  respaldar [panel]   sube al bucket de S3 de config.yml (respaldo: bucket, equipo,
+                      perfil_aws) la sesión del Claude de ese panel (Alt+r)
+  respaldar todo      sube las sesiones de todos los perfiles (Alt+R)
   reanudar [archivo]  relanza esos Claude en los paneles recién restaurados
                       (hook post-restore-all)
 `
@@ -132,6 +138,8 @@ func main() {
 		err = limpiarGuardado(os.Args[2])
 	case "reanudar":
 		err = reanudar()
+	case "respaldar":
+		err = respaldar(os.Args[2:])
 	case "colores-terminal":
 		tty, quitar := "", false
 		if len(os.Args) > 2 {
@@ -170,6 +178,68 @@ func limpiarGuardado(ruta string) error {
 	}
 	home, _ := os.UserHomeDir()
 	return os.WriteFile(ruta, []byte(guardado.Limpiar(string(b), guardado.NuevoBuscador(home).Orden)), 0o644)
+}
+
+// respaldar sube sesiones de Claude Code al bucket de S3 configurado.
+//
+//	bht respaldar [--tmux] [panel]   la sesión del Claude de ese panel (Alt+r)
+//	bht respaldar [--tmux] todo      todas, de todos los perfiles (Alt+R)
+//
+// Con --tmux (los atajos) no escribe en la salida: avisa en la línea de
+// mensajes de tmux al empezar y al terminar.
+func respaldar(args []string) error {
+	enTmux := len(args) > 0 && args[0] == "--tmux"
+	if enTmux {
+		args = args[1:]
+	}
+	todo := len(args) > 0 && args[0] == "todo"
+	decir := func(ms int, texto string) {
+		if enTmux {
+			tmux.Run("display-message", "-d", fmt.Sprint(ms), "bht: "+texto)
+		} else {
+			fmt.Println(texto)
+		}
+	}
+	out := io.Writer(os.Stdout)
+	if enTmux {
+		out = io.Discard
+	}
+	var r respaldo.Resumen
+	var err error
+	if todo {
+		decir(3000, "respaldando todas las sesiones…")
+		r, err = respaldo.Ejecutar(out)
+	} else {
+		panel := ""
+		if len(args) > 0 {
+			panel = args[0]
+		}
+		if panel == "" {
+			panel, _ = tmux.Run("display-message", "-p", "#{pane_id}")
+		}
+		home, _ := os.UserHomeDir()
+		perfil, ruta := guardado.NuevoBuscador(home).Sesion(panel)
+		if ruta == "" {
+			err = fmt.Errorf("en este panel no hay un Claude con una sesión reconocible (bht respaldar todo, o %s, las respalda todas)", "Alt+R")
+		} else {
+			decir(3000, "respaldando la sesión de este panel…")
+			r, err = respaldo.EjecutarSesion(out, perfil, ruta)
+		}
+	}
+	if err != nil {
+		if enTmux {
+			decir(8000, strings.TrimPrefix(strings.SplitN(err.Error(), "\n", 2)[0], "respaldo: "))
+			return nil
+		}
+		return err
+	}
+	decir(6000, "respaldo listo: "+r.String())
+	if !enTmux {
+		for _, a := range r.Avisos {
+			fmt.Println("  aviso: " + a)
+		}
+	}
+	return nil
 }
 
 // reanudar relanza los Claude Code de los paneles recién restaurados por

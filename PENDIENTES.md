@@ -37,6 +37,8 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 4. Después, el resto según in
 
 ## Otras tareas
 
+- Sesiones en la nube: panel que lista el índice de los otros equipos y trae una sesión a la carpeta actual como sesión nueva (`<nombre>-<fecha>`), con un aviso inyectado por el hook de inicio (equipo y carpeta de origen, commit, cambios sin commitear que no viajaron). Comprobado: el hook de inicio se dispara al reanudar y en `claude -p`, y puede inyectar contexto.
+- Anotar la corrida de las sesiones de pipeline (`claude -p`) para agruparlas en el índice: el hook no recibe `OTEL_RESOURCE_ATTRIBUTES`, pero se puede leer del proceso de Claude que lo lanzó.
 - `⌘C` estando arriba en el historial no baja al prompt (lo procesa Ghostty y no llega a tmux). Pendiente probar `keybind = performable:super+c=copy_to_clipboard` con `cat -v` para ver qué secuencia llega.
 - WSL: activar enlaces con `WT_SESSION` y avisos con `powershell.exe`; probar Alt+flechas en Windows Terminal.
 - Borrar la carpeta vieja `tokyo-night-terminal` y el alias `~/.local/bin/tnt` cuando `bht` lleve un tiempo sin problemas.
@@ -63,3 +65,4 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 4. Después, el resto según in
 - 2026-12-03: enlaces clicables dentro de tmux: `FORCE_HYPERLINK=1` (Claude Code no creaba enlaces OSC 8 con TERM_PROGRAM=tmux); se abren con ⇧+⌘+clic en Ghostty. El perfil work deja `tui: fullscreen` (abría enlaces con un clic normal dentro de tmux).
 - 2026-12-23: los Claude se reanudan solos tras reiniciar: al guardar, `bht limpiar-guardado` anota en cada panel su conversación y su perfil; al restaurar, `bht reanudar` la relanza en ese panel. Probado en un tmux aparte con un claude de mentira; y confirmado con un reinicio real del ThinkPad (4 Claude reanudados). En los paneles con conversación conocida se borra el texto restaurado, porque Claude la pinta otra vez.
 - 2026-12-23: en gnome-terminal (VTE) el texto tenue vuelve a verse opaco (las sugerencias de Claude Code): el color del texto ya no va en `window-style`, sino como color por defecto del terminal mientras dura la conexión (`bht colores-terminal`).
+- 2026-12-24: respaldo de las sesiones en S3: `infra/terraform/` (bucket y un usuario por equipo) y `bht respaldar` (`Alt+r`: la sesión del panel; `Alt+R` o `bht respaldar todo`: todos los perfiles) y un índice por equipo (`<equipo>/indice.jsonl`).

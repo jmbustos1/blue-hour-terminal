@@ -18,6 +18,7 @@ type Transcripcion struct {
 	Perfil       string // "claude", "work", "personal"… (de ~/.claude-<perfil>)
 
 	Titulo, PrimerPrompt string
+	Modo                 string // cómo se lanzó: "cli", "sdk-cli" (claude -p), "claude-desktop"
 	Cwd, Rama            string
 	Inicio, Ultima       time.Time // primer y último mensaje
 	UltimoPrompt         time.Time // último mensaje escrito por la persona (o el orquestador)
@@ -61,6 +62,7 @@ type linea struct {
 	GitBranch   string    `json:"gitBranch"`
 	Timestamp   time.Time `json:"timestamp"`
 	IsSidechain bool      `json:"isSidechain"`
+	Entrypoint  string    `json:"entrypoint"`
 	CustomTitle string    `json:"customTitle"`
 	AiTitle     string    `json:"aiTitle"`
 	Message     struct {
@@ -138,6 +140,9 @@ func (t *Transcripcion) procesar(b []byte) {
 	}
 	if l.GitBranch != "" {
 		t.Rama = l.GitBranch
+	}
+	if l.Entrypoint != "" && t.Modo == "" {
+		t.Modo = l.Entrypoint
 	}
 	if !l.Timestamp.IsZero() {
 		if t.Inicio.IsZero() {

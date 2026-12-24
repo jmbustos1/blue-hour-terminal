@@ -47,6 +47,15 @@ type Config struct {
 	Tema    string            `yaml:"tema"`
 	Estilo  string            `yaml:"estilo"`
 	Colores map[string]string `yaml:"colores,omitempty"`
+	// Respaldo de las sesiones de Claude Code en S3 (bht respaldar). Opcional.
+	Respaldo Respaldo `yaml:"respaldo,omitempty"`
+}
+
+// Respaldo dice dónde guarda `bht respaldar` las sesiones.
+type Respaldo struct {
+	Bucket    string `yaml:"bucket,omitempty"`     // bucket de S3
+	Equipo    string `yaml:"equipo,omitempty"`     // carpeta de este equipo dentro del bucket
+	PerfilAWS string `yaml:"perfil_aws,omitempty"` // perfil de ~/.aws (vacío: el de por defecto)
 }
 
 // Dir es la carpeta de configuración: $BHT_CONFIG_DIR o ~/.config/bht.
