@@ -65,6 +65,38 @@ Para quitarlo: `gsettings reset org.gnome.settings-daemon.plugins.media-keys cus
 `gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true` y, si quieres,
 volver `autohide-in-fullscreen` a `false`.
 
+### Por qué está en Python, y cómo sería en bash
+
+El script tiene que pedirle al gestor de ventanas que ponga una ventana a pantalla
+completa. Bash no puede hacerlo solo: necesita `wmctrl` o `xdotool`, que no vienen con
+Ubuntu (`sudo apt install wmctrl`). `xprop`, que sí viene, lee el estado de una ventana
+pero no lo cambia. En cambio, `/usr/bin/python3` con `python3-gi` y Wnck
+(`gir1.2-wnck-3.0`) ya está en un Ubuntu de escritorio recién instalado: lo traen el
+lector de pantalla (orca) y el informador de errores (apport). Por eso la versión en
+Python no pide instalar nada.
+
+Si algún día hace falta en bash (otra distribución, un escritorio sin esas bibliotecas,
+o por tener todo en shell), el equivalente con `wmctrl` sería este. Está sin probar:
+
+```sh
+#!/bin/sh
+# necesita: sudo apt install wmctrl
+esquema=org.gnome.shell.extensions.dash-to-dock
+id=$(xprop -root _NET_ACTIVE_WINDOW | awk '{print $NF}')
+if xprop -id "$id" _NET_WM_STATE | grep -q _NET_WM_STATE_FULLSCREEN; then
+  wmctrl -i -r "$id" -b remove,fullscreen
+  sleep 0.4
+  gsettings set "$esquema" dock-fixed true
+else
+  gsettings set "$esquema" dock-fixed false   # antes de entrar: el orden importa
+  sleep 0.4
+  wmctrl -i -r "$id" -b add,fullscreen
+fi
+```
+
+Igual que la de Python, solo sirve en X11: en Wayland un programa no puede cambiar el
+estado de las ventanas de otro.
+
 ## Otros
 
 - **Maximizar sin pantalla completa:** `Super+↑` (Super es la tecla con el logo de
