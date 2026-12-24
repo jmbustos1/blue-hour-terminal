@@ -30,6 +30,14 @@ entrada=$(cat 2>/dev/null)
 sid=$(printf '%s' "$entrada" | jq -r '.session_id // empty' 2>/dev/null)
 cwd=$(printf '%s' "$entrada" | jq -r '.cwd // empty' 2>/dev/null)
 
+# Sesión traída de otro equipo (bht traer): al arrancar, Claude recibe un aviso
+# con lo que cambió respecto del origen. Solo esa vez ("fork" es el arranque de
+# la sesión nueva; al compactar o limpiar no se repite).
+if [ "$est" = inicio ] && [ -n "$BHT_TRAIDA" ]; then
+  fuente=$(printf '%s' "$entrada" | jq -r '.source // empty' 2>/dev/null)
+  [ "$fuente" = fork ] && ~/.local/bin/bht aviso "$BHT_TRAIDA" "$cwd"
+fi
+
 # El panel donde corre este Claude. Normalmente lo dice TMUX_PANE, pero a veces
 # el hook no lo recibe: en macOS, Claude Code puede ejecutar las sesiones desde un
 # proceso en segundo plano (claude daemon) sin las variables de tmux. Entonces:

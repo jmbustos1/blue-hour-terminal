@@ -272,6 +272,21 @@ respaldo:
 
 Cada equipo escribe en su carpeta, `<equipo>/<perfil>/…`, y deja en `<equipo>/indice.jsonl` una línea por sesión: título, proyecto, carpeta de origen, rama, fechas, tamaño, número de subagentes y cómo se lanzó (`cli`: en el terminal; `sdk-cli`: sin interfaz, por ejemplo desde un pipeline con `claude -p`). El índice sirve para ver desde otro equipo qué hay sin descargarlo. Describe lo que está en el bucket: `Alt+r` actualiza solo la línea de la sesión que subió.
 
+El índice anota también cómo estaba la carpeta de cada sesión al respaldarla, si es de git: repositorio, commit y si había cambios sin commitear.
+
+### Traer una sesión de otro equipo
+
+```
+bht traer macbook            # lista las sesiones interactivas que respaldó ese equipo
+bht traer macbook 8b20a372   # por id, principio del id o título
+```
+
+Desde la carpeta donde quieres trabajar. `bht` descarga la conversación y abre Claude Code con ella como una **sesión nueva**, llamada como la original más la fecha (`rda-2026-12-24`); la original no cambia, ni en el bucket ni en su equipo. Usa el perfil del mismo nombre que en el origen, si existe aquí.
+
+Al arrancar, Claude recibe un aviso (por el hook de inicio de bht) con lo que cambió: de qué equipo y carpeta viene la conversación, dónde está ahora, y si el repositorio y el commit coinciden. Lo que no viaja con la conversación: los archivos y cambios sin commitear del origen, sus procesos, sus subagentes y las skills o MCP que solo estén instalados allí.
+
+No está pensado para trabajar en la misma sesión desde dos equipos a la vez: cada traída es una sesión aparte.
+
 Las conversaciones pueden contener código y credenciales: usa un bucket privado.
 
 ## tmux parcheado
@@ -292,6 +307,7 @@ El instalador pone este tmux en `~/.local/opt/tmux-3.8-tnt` (sin tocar el tmux d
 | `bht sesiones` | lista las sesiones encontradas (diagnóstico) |
 | `bht respaldar [panel]` | sube al bucket de S3 configurado la sesión del Claude de ese panel (por defecto, el actual) |
 | `bht respaldar todo` | sube las sesiones de todos los perfiles |
+| `bht traer <equipo> [sesión]` | lista las sesiones que respaldó otro equipo, o continúa una en esta carpeta como sesión nueva |
 
 Las demás órdenes (`alternar`, `seguir`, `acoplar`, `limpiar`…) las llaman los atajos y los hooks de tmux.
 

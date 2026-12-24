@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"strings"
+	"syscall"
 
 	"github.com/jmbustos1/blue-hour-terminal/internal/claude"
 	"github.com/jmbustos1/blue-hour-terminal/internal/estilo"
@@ -46,6 +48,9 @@ const uso = `uso: bht <orden> [pestaña]
   respaldar [panel]   sube al bucket de S3 de config.yml (respaldo: bucket, equipo,
                       perfil_aws) la sesión del Claude de ese panel (Alt+r)
   respaldar todo      sube las sesiones de todos los perfiles (Alt+R)
+  traer <equipo> [sesión]
+                      sin sesión, lista las que respaldó ese equipo; con ella (id o
+                      título), la continúa en esta carpeta como una sesión nueva
   reanudar [archivo]  relanza esos Claude en los paneles recién restaurados
                       (hook post-restore-all)
 `
@@ -140,6 +145,19 @@ func main() {
 		err = reanudar()
 	case "respaldar":
 		err = respaldar(os.Args[2:])
+	case "traer":
+		err = traer(os.Args[2:])
+	case "aviso":
+		// hook de inicio de una sesión traída: bht aviso <ficha> [carpeta]
+		if len(os.Args) > 2 {
+			carpeta, _ := os.Getwd()
+			if len(os.Args) > 3 && os.Args[3] != "" {
+				carpeta = os.Args[3]
+			}
+			if salida, e := respaldo.AvisoDeFicha(os.Args[2], carpeta); e == nil {
+				fmt.Print(salida)
+			}
+		}
 	case "colores-terminal":
 		tty, quitar := "", false
 		if len(os.Args) > 2 {
@@ -240,6 +258,71 @@ func respaldar(args []string) error {
 		}
 	}
 	return nil
+}
+
+// traer continúa en la carpeta actual una sesión respaldada por otro equipo.
+//
+//	bht traer <equipo>                    lista sus sesiones interactivas
+//	bht traer <equipo> <sesión>           la descarga y abre Claude Code con ella
+//	bht traer --orden <equipo> <sesión>   la descarga y solo escribe la orden
+//
+// <sesión> es su id, el principio de su id o su título.
+func traer(args []string) error {
+	soloOrden := len(args) > 0 && args[0] == "--orden"
+	if soloOrden {
+		args = args[1:]
+	}
+	if len(args) == 0 {
+		return fmt.Errorf("uso: bht traer <equipo> [sesión]")
+	}
+	if len(args) == 1 {
+		c := tema.LeerConfig().Respaldo
+		if err := respaldo.Validar(c); err != nil {
+			return err
+		}
+		es, err := respaldo.IndiceDe(c, args[0])
+		if err != nil {
+			return err
+		}
+		otras := 0
+		for _, e := range es {
+			if e.Modo == "sdk-cli" {
+				otras++
+				continue
+			}
+			titulo := e.Titulo
+			if titulo == "" {
+				titulo = e.PrimerPrompt
+			}
+			fmt.Printf("%s  %s  %-15s  %s  (%s)\n", e.Sesion[:8], e.Ultima.Local().Format("2006-01-02"), e.Perfil, titulo, e.Carpeta)
+		}
+		if otras > 0 {
+			fmt.Printf("y %d sesiones de pipeline (claude -p), que no se listan\n", otras)
+		}
+		return nil
+	}
+	t, err := respaldo.Traer(args[0], args[1])
+	if err != nil {
+		return err
+	}
+	programa := "claude"
+	if b := os.Getenv("BHT_CLAUDE"); b != "" {
+		programa = b
+	}
+	if soloOrden {
+		fmt.Println(t.Orden(programa))
+		return nil
+	}
+	ruta, err := exec.LookPath(programa)
+	if err != nil {
+		return fmt.Errorf("no se encuentra %s", programa)
+	}
+	entorno := append(os.Environ(), "BHT_TRAIDA="+t.Ficha)
+	if t.Perfil != "" {
+		entorno = append(entorno, "CLAUDE_CONFIG_DIR="+t.Perfil)
+	}
+	fmt.Printf("Sesión %q de %s (%s) → aquí como %q\n", t.Entrada.Titulo, t.Entrada.Equipo, t.Entrada.Carpeta, t.Nombre)
+	return syscall.Exec(ruta, []string{programa, "--resume", t.Conversacion, "--fork-session", "-n", t.Nombre}, entorno)
 }
 
 // reanudar relanza los Claude Code de los paneles recién restaurados por

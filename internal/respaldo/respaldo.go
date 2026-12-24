@@ -33,20 +33,24 @@ import (
 
 // Entrada es una sesión en el índice.
 type Entrada struct {
-	Equipo       string    `json:"equipo"`
-	Perfil       string    `json:"perfil"`   // carpeta del perfil en el bucket: claude, claude-work…
-	Sesion       string    `json:"sesion"`   // id
-	Proyecto     string    `json:"proyecto"` // carpeta dentro de projects/
-	Carpeta      string    `json:"carpeta"`  // carpeta de trabajo en el equipo de origen
-	Titulo       string    `json:"titulo,omitempty"`
-	Modo         string    `json:"modo,omitempty"` // cli, sdk-cli (claude -p), claude-desktop
-	PrimerPrompt string    `json:"primer_prompt,omitempty"`
-	Rama         string    `json:"rama,omitempty"`
-	Inicio       time.Time `json:"inicio"`
-	Ultima       time.Time `json:"ultima"`
-	Bytes        int64     `json:"bytes"`
-	Subagentes   int       `json:"subagentes,omitempty"`
-	Clave        string    `json:"clave"` // objeto de S3 con la conversación
+	Equipo       string `json:"equipo"`
+	Perfil       string `json:"perfil"`   // carpeta del perfil en el bucket: claude, claude-work…
+	Sesion       string `json:"sesion"`   // id
+	Proyecto     string `json:"proyecto"` // carpeta dentro de projects/
+	Carpeta      string `json:"carpeta"`  // carpeta de trabajo en el equipo de origen
+	Titulo       string `json:"titulo,omitempty"`
+	Modo         string `json:"modo,omitempty"` // cli, sdk-cli (claude -p), claude-desktop
+	PrimerPrompt string `json:"primer_prompt,omitempty"`
+	Rama         string `json:"rama,omitempty"`
+	// Cómo estaba la carpeta de origen al respaldar la sesión (si es de git).
+	Repo       string    `json:"repo,omitempty"`    // URL del remoto origin
+	Commit     string    `json:"commit,omitempty"`  // abreviado
+	Cambios    bool      `json:"cambios,omitempty"` // había cambios sin commitear
+	Inicio     time.Time `json:"inicio"`
+	Ultima     time.Time `json:"ultima"`
+	Bytes      int64     `json:"bytes"`
+	Subagentes int       `json:"subagentes,omitempty"`
+	Clave      string    `json:"clave"` // objeto de S3 con la conversación
 }
 
 // NombrePerfil es la carpeta del perfil en el bucket (.claude-work → claude-work).
@@ -131,10 +135,14 @@ func esArchivo(p string) bool {
 type cache map[string]anotada
 
 type anotada struct {
+	V       int       `json:"v"` // versionCache con la que se leyó
 	Bytes   int64     `json:"bytes"`
 	Cambio  time.Time `json:"cambio"`
 	Entrada Entrada   `json:"entrada"`
 }
+
+// versionCache cambia cuando el índice gana datos: obliga a releer.
+const versionCache = 2
 
 func archivoCache() string {
 	d := os.Getenv("XDG_CACHE_HOME")
@@ -176,8 +184,8 @@ func Indice(equipo string, perfiles []claude.Perfil, c cache) []Entrada {
 			}
 			vivos[r] = true
 			a, ok := c[r]
-			if !ok || a.Bytes != st.Size() || !a.Cambio.Equal(st.ModTime()) || a.Entrada.Equipo != equipo {
-				a = anotada{Bytes: st.Size(), Cambio: st.ModTime(), Entrada: leer(equipo, nombre, r, st.Size())}
+			if !ok || a.V != versionCache || a.Bytes != st.Size() || !a.Cambio.Equal(st.ModTime()) || a.Entrada.Equipo != equipo {
+				a = anotada{V: versionCache, Bytes: st.Size(), Cambio: st.ModTime(), Entrada: leer(equipo, nombre, r, st.Size())}
 				c[r] = a
 			}
 			es = append(es, a.Entrada)
@@ -197,7 +205,7 @@ func Indice(equipo string, perfiles []claude.Perfil, c cache) []Entrada {
 // que hay en el bucket, no las sesiones que cambiaron y aún no se subieron.
 func IndiceCon(equipo string, p claude.Perfil, ruta string, c cache) []Entrada {
 	if st, err := os.Stat(ruta); err == nil {
-		c[ruta] = anotada{Bytes: st.Size(), Cambio: st.ModTime(), Entrada: leer(equipo, NombrePerfil(p), ruta, st.Size())}
+		c[ruta] = anotada{V: versionCache, Bytes: st.Size(), Cambio: st.ModTime(), Entrada: leer(equipo, NombrePerfil(p), ruta, st.Size())}
 	}
 	es := make([]Entrada, 0, len(c))
 	for _, a := range c {
@@ -218,10 +226,12 @@ func leer(equipo, perfil, ruta string, bytes int64) Entrada {
 	t := &progreso.Transcripcion{Ruta: ruta, Sesion: sesion}
 	t.Leer()
 	subs, _ := filepath.Glob(filepath.Join(filepath.Dir(ruta), sesion, "subagents", "*.jsonl"))
+	g := EstadoGit(t.Cwd)
 	return Entrada{
 		Equipo: equipo, Perfil: perfil, Sesion: sesion, Proyecto: proyecto,
 		Carpeta: t.Cwd, Titulo: t.Titulo, Modo: t.Modo, PrimerPrompt: cortar(primeraLinea(t.PrimerPrompt), 160),
-		Rama: t.Rama, Inicio: t.Inicio, Ultima: t.Ultima, Bytes: bytes, Subagentes: len(subs),
+		Rama: t.Rama, Repo: g.Repo, Commit: g.Commit, Cambios: g.Cambios,
+		Inicio: t.Inicio, Ultima: t.Ultima, Bytes: bytes, Subagentes: len(subs),
 		Clave: equipo + "/" + perfil + "/projects/" + proyecto + "/" + sesion + ".jsonl",
 	}
 }
