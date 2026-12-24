@@ -1,0 +1,3 @@
+# Copiar a terraform.tfvars (no se sube al repositorio) y ajustar.
+# aws_profile = "default"
+# equipos     = ["thinkpad", "macbook"]

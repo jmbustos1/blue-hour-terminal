@@ -1,1 +1,9 @@
 bin/
+
+# Terraform: el estado y las variables propias no se suben
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/*.tfplan
+infra/terraform/backend.hcl

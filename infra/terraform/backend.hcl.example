@@ -1,0 +1,2 @@
+# Copiar a backend.hcl (no se sube) y poner el bucket de estados de la cuenta.
+bucket = "tfstate-<número de cuenta>"
