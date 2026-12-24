@@ -37,7 +37,6 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 4. Después, el resto según in
 
 ## Otras tareas
 
-- Pestaña "Nube" en el panel lateral: lista el índice de los otros equipos (interactivas por defecto, las de pipeline tras un filtro) y con Enter trae la sesión (`bht traer --orden` ya da la orden).
 - Anotar la corrida de las sesiones de pipeline (`claude -p`) para agruparlas en el índice: el hook no recibe `OTEL_RESOURCE_ATTRIBUTES`, pero se puede leer del proceso de Claude que lo lanzó.
 - `⌘C` estando arriba en el historial no baja al prompt (lo procesa Ghostty y no llega a tmux). Pendiente probar `keybind = performable:super+c=copy_to_clipboard` con `cat -v` para ver qué secuencia llega.
 - WSL: activar enlaces con `WT_SESSION` y avisos con `powershell.exe`; probar Alt+flechas en Windows Terminal.
@@ -67,3 +66,4 @@ Orden sugerido (2026-12-03): **11 → 2**, luego 4. Después, el resto según in
 - 2026-12-23: en gnome-terminal (VTE) el texto tenue vuelve a verse opaco (las sugerencias de Claude Code): el color del texto ya no va en `window-style`, sino como color por defecto del terminal mientras dura la conexión (`bht colores-terminal`).
 - 2026-12-24: respaldo de las sesiones en S3: `infra/terraform/` (bucket y un usuario por equipo) y `bht respaldar` (`Alt+r`: la sesión del panel; `Alt+R` o `bht respaldar todo`: todos los perfiles) y un índice por equipo (`<equipo>/indice.jsonl`).
 - 2026-12-24: `bht traer <equipo> [sesión]`: continúa en la carpeta actual una sesión respaldada por otro equipo, como sesión nueva (`<nombre>-<fecha>`, con `claude --resume <archivo> --fork-session`). El hook de inicio le pasa a Claude un aviso con el equipo y la carpeta de origen y si el repositorio y el commit coinciden. Probado trayendo al ThinkPad una sesión creada en el Mac.
+- 2026-12-24: pestaña ☁ Nube del panel lateral (`Alt+o`): lista las sesiones de los índices de los otros equipos y con Enter trae la elegida al panel de trabajo o a una pestaña nueva.

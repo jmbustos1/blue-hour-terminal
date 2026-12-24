@@ -168,3 +168,10 @@ func TestLeerIndice(t *testing.T) {
 		t.Errorf("LeerIndice: %v %+v", err, es)
 	}
 }
+
+func TestEquiposDe(t *testing.T) {
+	salida := "                           PRE macbook/\n                           PRE thinkpad/\n2026-12-24 01:00:00        120 suelto.txt\n"
+	if sale := equiposDe(salida); len(sale) != 2 || sale[0] != "macbook" || sale[1] != "thinkpad" {
+		t.Errorf("equiposDe: %v", sale)
+	}
+}

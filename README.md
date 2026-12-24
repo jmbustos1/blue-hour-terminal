@@ -104,6 +104,7 @@ cp extras/ghostty/themes/aetern ~/.config/ghostty/themes/aetern
 | `Alt+u` | ir al Claude que te necesita (◆) o que terminó (●); el que lleva más rato primero. Repetir recorre todos |
 | `Alt+p` | panel de agentes: qué hace cada Claude en marcha, también los `claude -p` de un orquestador (ver [Agentes](#agentes-altp)) |
 | `Alt+r` | respaldar en S3 la sesión del Claude de este panel; con Mayús (`Alt+R`), las de todos los perfiles (ver [Respaldo en S3](#respaldo-en-s3-altr)). Avisa al terminar |
+| `Alt+o` | panel nube: las sesiones que respaldaron tus otros equipos, para traer una a este |
 | `Alt+t` | pestaña nueva en la carpeta actual |
 | `Alt+1` … `Alt+9` | ir a una pestaña |
 | `Alt+\` / `Alt+-` | nuevo panel al lado / debajo |
@@ -282,6 +283,8 @@ bht traer macbook 8b20a372   # por id, principio del id o título
 ```
 
 Desde la carpeta donde quieres trabajar. `bht` descarga la conversación y abre Claude Code con ella como una **sesión nueva**, llamada como la original más la fecha (`rda-2026-12-24`); la original no cambia, ni en el bucket ni en su equipo. Usa el perfil del mismo nombre que en el origen, si existe aquí.
+
+Lo mismo desde el panel lateral: `Alt+o` abre la pestaña **☁ Nube**, con las sesiones de los demás equipos agrupadas por equipo (título, fecha, perfil, carpeta, tamaño y rama@commit; un `*` indica cambios sin commitear en el origen). `Enter` trae la elegida al panel de trabajo, si es un shell libre, en la carpeta donde esté; si no, a una pestaña nueva en la carpeta de ese panel. `p` muestra también las sesiones de pipeline y `r` vuelve a leer el bucket.
 
 Al arrancar, Claude recibe un aviso (por el hook de inicio de bht) con lo que cambió: de qué equipo y carpeta viene la conversación, dónde está ahora, y si el repositorio y el commit coinciden. Lo que no viaja con la conversación: los archivos y cambios sin commitear del origen, sus procesos, sus subagentes y las skills o MCP que solo estén instalados allí.
 

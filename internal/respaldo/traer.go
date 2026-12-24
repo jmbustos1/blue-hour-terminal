@@ -374,3 +374,57 @@ func Traer(equipo, consulta string) (Traida, error) {
 	t.Nombre = Nombre(e, time.Now(), NombresLocales(perfil))
 	return t, nil
 }
+
+// ---------- lo que hay en el bucket, de los demás equipos ----------
+
+// Equipos lista las carpetas de equipo del bucket.
+func Equipos(c tema.Respaldo) ([]string, error) {
+	salida, err := exec.Command("aws", conPerfil(c, "s3", "ls", "s3://"+c.Bucket+"/")...).CombinedOutput()
+	if err != nil {
+		return nil, fmt.Errorf("%s", strings.TrimSpace(string(salida)))
+	}
+	return equiposDe(string(salida)), nil
+}
+
+// equiposDe saca los nombres de "aws s3 ls" (líneas "PRE nombre/").
+func equiposDe(salida string) []string {
+	var es []string
+	for _, l := range strings.Split(salida, "\n") {
+		c := strings.Fields(l)
+		if len(c) == 2 && c[0] == "PRE" && strings.HasSuffix(c[1], "/") {
+			es = append(es, strings.TrimSuffix(c[1], "/"))
+		}
+	}
+	return es
+}
+
+// DeEquipo son las sesiones que respaldó un equipo.
+type DeEquipo struct {
+	Equipo   string
+	Sesiones []Entrada
+	Error    string // no se pudo leer su índice
+}
+
+// Nube lee los índices de los demás equipos (no el de este).
+func Nube() ([]DeEquipo, error) {
+	c, err := preparar()
+	if err != nil {
+		return nil, err
+	}
+	equipos, err := Equipos(c)
+	if err != nil {
+		return nil, fmt.Errorf("no se pudo leer el bucket: %w", err)
+	}
+	var ds []DeEquipo
+	for _, e := range equipos {
+		if e == c.Equipo {
+			continue
+		}
+		d := DeEquipo{Equipo: e}
+		if d.Sesiones, err = IndiceDe(c, e); err != nil {
+			d.Error = "sin índice"
+		}
+		ds = append(ds, d)
+	}
+	return ds, nil
+}

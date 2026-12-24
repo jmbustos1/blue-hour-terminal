@@ -22,7 +22,8 @@ import (
 const uso = `uso: bht <orden> [pestaña]
 
   alternar [pestaña] [vista] abre, entra o cierra el panel lateral en la vista
-                            "sesiones" (Alt+c, por defecto), "git" (Alt+g) o "agentes" (Alt+p)
+                            "sesiones" (Alt+c, por defecto), "git" (Alt+g), "agentes" (Alt+p)
+                            o "nube" (Alt+o)
   alternar-barra [pestaña]  abre o cierra la barra inferior (Alt+n)
   seguir   [pestaña]        trae el panel y la barra a esta pestaña (hook de tmux)
   siguiente [cliente] [panel]  va al Claude que te necesita o que terminó (Alt+u)

@@ -65,6 +65,7 @@ type modelo struct {
 	vista         string // "sesiones" o "git"
 	git           estadoGit
 	agentes       estadoAgentes
+	nube          estadoNube
 	todos         []tmux.Panel // todos los paneles del servidor (último refresco)
 	pestanasVista []zonaVista
 
@@ -147,7 +148,7 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		m.filtrar()
 		m.leerVista()
-		cmds := []tea.Cmd{tick(), m.actualizarGit(false), m.actualizarAgentes()}
+		cmds := []tea.Cmd{tick(), m.actualizarGit(false), m.actualizarAgentes(), m.actualizarNube(false)}
 		if m.ticks%3 == 0 && !m.leyendo {
 			cmds = append(cmds, m.leer())
 		}
@@ -161,12 +162,16 @@ func (m *modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.filtrar()
 	case agentesMsg:
 		m.recibirAgentes(msg)
+	case nubeMsg:
+		m.recibirNube(msg)
+	case traidaMsg:
+		m.recibirTraida(msg)
 	case gitMsg, prMsg:
 		return m, m.recibirGit(msg)
 	case tea.FocusMsg:
 		m.enfocado = true
-		m.leerVista() // Alt+c / Alt+g / Alt+p cambian la vista y dan el foco
-		return m, tea.Batch(m.actualizarGit(false), m.actualizarAgentes())
+		m.leerVista() // Alt+c / Alt+g / Alt+p / Alt+o cambian la vista y dan el foco
+		return m, tea.Batch(m.actualizarGit(false), m.actualizarAgentes(), m.actualizarNube(false))
 	case tea.BlurMsg:
 		m.enfocado, m.hover = false, -1
 	case tea.KeyMsg:
@@ -183,6 +188,9 @@ func (m *modelo) tecla(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.vista == vistaAgentes {
 		return m.teclaAgentes(k)
+	}
+	if m.vista == vistaNube {
+		return m.teclaNube(k)
 	}
 	if m.buscando {
 		switch k.Type {
@@ -306,7 +314,7 @@ func (m *modelo) raton(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if v := m.vistaEn(e.X); v != "" && v != m.vista {
 			m.ponerVista(v)
 			m.hover = -1
-			return m, tea.Batch(m.actualizarGit(false), m.actualizarAgentes())
+			return m, tea.Batch(m.actualizarGit(false), m.actualizarAgentes(), m.actualizarNube(false))
 		}
 		return m, nil
 	}
@@ -315,6 +323,9 @@ func (m *modelo) raton(e tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.vista == vistaAgentes {
 		return m.ratonAgentes(e)
+	}
+	if m.vista == vistaNube {
+		return m.ratonNube(e)
 	}
 	mapa := m.mapaLista()
 	enLista := func() int {
@@ -652,6 +663,9 @@ func (m *modelo) View() string {
 	}
 	if m.vista == vistaAgentes {
 		return m.vistaAgentesCuerpo(out)
+	}
+	if m.vista == vistaNube {
+		return m.vistaNubeCuerpo(out)
 	}
 	out = append(out, m.fila(tema.Fondo))
 

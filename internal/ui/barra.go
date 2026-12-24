@@ -422,6 +422,7 @@ var listaAtajos = []struct{ seccion, tecla, que string }{
 	{"", "Alt+u", "ir al Claude que te necesita o que terminó"},
 	{"", "Alt+p", "panel de agentes: qué hace cada Claude"},
 	{"", "Alt+r", "respaldar en S3 la sesión de este panel (Alt+R: todas)"},
+	{"", "Alt+o", "panel nube: traer una sesión de otro equipo"},
 	{"", "en el panel", "↑↓ ↵ abrir · / buscar · esc volver · q cerrar"},
 	{"tmux", "Ctrl+Espacio", "luego la tecla: igual que Alt+tecla"},
 	{"", "Ctrl+b d", "salir sin cerrar nada"},
