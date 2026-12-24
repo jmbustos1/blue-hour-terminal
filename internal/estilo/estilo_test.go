@@ -42,3 +42,27 @@ func TestTokyoNightIgualQueAntes(t *testing.T) {
 		}
 	}
 }
+
+func TestSinColorDeTexto(t *testing.T) {
+	ops := [][]string{
+		{"window-style", "bg=#161d2a,fg=#c2ccd3"},
+		{"window-active-style", "default"},
+		{"menu-style", "bg=#161d2a,fg=#c2ccd3"},
+	}
+	sale := sinColorDeTexto(ops, "#c2ccd3")
+	if sale[0][1] != "bg=#161d2a" || sale[1][1] != "default" || sale[2][1] != "bg=#161d2a,fg=#c2ccd3" {
+		t.Errorf("sinColorDeTexto: %v", sale)
+	}
+	if ops[0][1] != "bg=#161d2a,fg=#c2ccd3" {
+		t.Errorf("no debe cambiar las opciones de entrada: %v", ops)
+	}
+}
+
+func TestSecuencia(t *testing.T) {
+	if s := secuencia("#c2ccd3", "#161d2a", false); s != "\x1b]10;#c2ccd3\x1b\\\x1b]11;#161d2a\x1b\\" {
+		t.Errorf("poner: %q", s)
+	}
+	if s := secuencia("#c2ccd3", "#161d2a", true); s != "\x1b]110\x1b\\\x1b]111\x1b\\" {
+		t.Errorf("quitar: %q", s)
+	}
+}

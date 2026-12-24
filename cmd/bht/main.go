@@ -37,6 +37,9 @@ const uso = `uso: bht <orden> [pestaña]
   limpiar-guardado <archivo>
                       quita el panel del guardado de tmux-resurrect y anota qué Claude
                       había en cada panel (hook post-save-layout)
+  colores-terminal [tty] [quitar]
+                      en gnome-terminal (VTE), pone el texto y el fondo del tema como
+                      colores por defecto del terminal, o los quita (hooks de tmux)
   reanudar [archivo]  relanza esos Claude en los paneles recién restaurados
                       (hook post-restore-all)
 `
@@ -129,6 +132,15 @@ func main() {
 		err = limpiarGuardado(os.Args[2])
 	case "reanudar":
 		err = reanudar()
+	case "colores-terminal":
+		tty, quitar := "", false
+		if len(os.Args) > 2 {
+			tty = os.Args[2]
+		}
+		if len(os.Args) > 3 {
+			quitar = os.Args[3] == "quitar"
+		}
+		err = estilo.ColoresTerminal(tty, quitar)
 	default:
 		fmt.Fprint(os.Stderr, uso)
 		os.Exit(2)

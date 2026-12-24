@@ -10,8 +10,10 @@ package estilo
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/jmbustos1/blue-hour-terminal/internal/tema"
@@ -75,6 +77,10 @@ func Aplicar() error {
 	p, c, errTema := tema.Actual()
 	nombre := Guardado()
 	ops := Opciones(nombre, p)
+	vte := esVTE()
+	if vte {
+		ops = sinColorDeTexto(ops, p["texto"])
+	}
 	ops = append(ops,
 		[]string{"@bht_estilo", nombre},
 		// marca que las interfaces comparan para recargar los colores
@@ -90,10 +96,84 @@ func Aplicar() error {
 	if _, err := tmux.Run(args...); err != nil {
 		return fmt.Errorf("tmux: %w", err)
 	}
+	if vte {
+		ColoresTerminal("", false)
+	}
 	if errTema != nil {
 		return fmt.Errorf("config.yml: %w (se usa %s)", errTema, tema.PorDefecto)
 	}
 	return nil
+}
+
+// ---------- terminales VTE (gnome-terminal y derivados) ----------
+//
+// VTE solo atenúa el texto tenue (SGR 2: las sugerencias de Claude Code, por
+// ejemplo) si lleva el color por defecto del terminal o uno de los 16 básicos.
+// Con fg en window-style, tmux manda ese texto con un color RGB y VTE lo deja
+// sin atenuar. En VTE el color del texto no va en window-style: se le pone al
+// terminal como su color por defecto (OSC 10), junto con el fondo (OSC 11),
+// hacia el que VTE atenúa.
+
+// esVTE: tmux arrancó dentro de un terminal VTE.
+func esVTE() bool {
+	out, _ := tmux.Run("show-environment", "-g", "VTE_VERSION")
+	return strings.HasPrefix(out, "VTE_VERSION=")
+}
+
+// sinColorDeTexto quita el color del texto del estilo de los paneles.
+func sinColorDeTexto(ops [][]string, texto string) [][]string {
+	sale := make([][]string, len(ops))
+	for i, o := range ops {
+		if o[0] == "window-style" || o[0] == "window-active-style" {
+			o = []string{o[0], strings.Replace(o[1], ",fg="+texto, "", 1)}
+		}
+		sale[i] = o
+	}
+	return sale
+}
+
+// secuencia devuelve lo que se escribe en el terminal: poner el texto y el
+// fondo por defecto, o devolverlos a los del perfil.
+func secuencia(texto, fondo string, quitar bool) string {
+	if quitar {
+		return "\033]110\033\\\033]111\033\\"
+	}
+	return "\033]10;" + texto + "\033\\\033]11;" + fondo + "\033\\"
+}
+
+// ColoresTerminal pone en el terminal de un cliente de tmux (o en todos, si
+// tty es "") el texto y el fondo del tema como colores por defecto; con quitar,
+// vuelve a los del perfil. Fuera de VTE no hace nada.
+func ColoresTerminal(tty string, quitar bool) error {
+	if !esVTE() {
+		return nil
+	}
+	ttys := []string{tty}
+	if tty == "" {
+		out, _ := tmux.Run("list-clients", "-F", "#{client_tty}")
+		ttys = strings.Fields(out)
+	}
+	p, _, _ := tema.Actual()
+	fondo := p["fondo"]
+	if Guardado() == "bloques" {
+		fondo = p["fondo_alto"]
+	}
+	s := secuencia(p["texto"], fondo, quitar)
+	var primero error
+	for _, t := range ttys {
+		if !strings.HasPrefix(t, "/dev/") {
+			continue
+		}
+		f, err := os.OpenFile(t, os.O_WRONLY|syscall.O_NOCTTY, 0)
+		if err == nil {
+			_, err = f.WriteString(s)
+			f.Close()
+		}
+		if err != nil && primero == nil {
+			primero = err
+		}
+	}
+	return primero
 }
 
 // Opciones devuelve las opciones de tmux de un estilo con una paleta.
@@ -138,6 +218,7 @@ func Opciones(estilo string, p tema.Paleta) [][]string {
 			[]string{"pane-active-border-style", "fg=" + p["borde"] + ",bg=" + p["fondo"]},
 			// también el color del texto: el perfil del terminal puede ser claro
 			// (texto negro), y quedaría negro sobre el fondo oscuro del tema
+			// (en VTE va aparte: ver sinColorDeTexto)
 			[]string{"window-style", "bg=" + p["fondo"] + ",fg=" + p["texto"]},
 			[]string{"window-active-style", "default"},
 			[]string{"pane-border-format", formato},
