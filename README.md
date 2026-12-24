@@ -94,6 +94,10 @@ cp extras/ghostty/config ~/.config/ghostty/config
 cp extras/ghostty/themes/aetern ~/.config/ghostty/themes/aetern
 ```
 
+### Ubuntu
+
+Para usar el terminal a pantalla completa en GNOME (`F11`) y que la barra lateral de Ubuntu aparezca al acercar el ratón, ver [`extras/ubuntu/`](extras/ubuntu/README.md).
+
 ## Atajos
 
 | Tecla | Qué hace |
